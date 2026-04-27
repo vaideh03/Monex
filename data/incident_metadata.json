@@ -1,0 +1,53 @@
+{
+    "Report_03_Feb_26_025735_CDCC.xlsx": {
+        "status": "INVESTIGATING",
+        "notes": [
+            {
+                "text": "Status manually transitioned to INVESTIGATING by analyst.",
+                "analyst": "ID-1",
+                "time": "2026-04-07 02:10:10"
+            },
+            {
+                "text": "Status manually transitioned to RESOLVED by analyst.",
+                "analyst": "ID-1",
+                "time": "2026-04-07 01:52:24"
+            },
+            {
+                "text": "Status manually transitioned to INVESTIGATING by analyst.",
+                "analyst": "ID-1",
+                "time": "2026-04-07 01:27:54"
+            },
+            {
+                "text": "Status manually transitioned to RESOLVED by analyst.",
+                "analyst": "ID-1",
+                "time": "2026-04-07 01:27:53"
+            },
+            {
+                "text": "Status manually transitioned to INVESTIGATING by analyst.",
+                "analyst": "ID-1",
+                "time": "2026-04-07 01:27:51"
+            },
+            {
+                "text": "Status manually transitioned to RESOLVED by analyst.",
+                "analyst": "ID-1",
+                "time": "2026-04-07 01:27:50"
+            },
+            {
+                "text": "Status manually transitioned to INVESTIGATING by analyst.",
+                "analyst": "ID-1",
+                "time": "2026-04-07 01:19:22"
+            },
+            {
+                "text": "Status manually transitioned to RESOLVED by analyst.",
+                "analyst": "ID-1",
+                "time": "2026-04-07 01:19:19"
+            },
+            {
+                "text": "Status manually transitioned to INVESTIGATING by analyst.",
+                "analyst": "ID-1",
+                "time": "2026-04-07 01:19:14"
+            }
+        ],
+        "analyst": "ID-1"
+    }
+}

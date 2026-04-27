@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block page_title %}Executive Summary Hub{% endblock %}
+
+{% block content %}
+<div class="print-header" style="display:none; margin-bottom:40px; border-bottom:2px solid #000; padding-bottom:12px;">
+    <div style="font-size:24px; font-weight:800; font-family:'Outfit';">SENTINEL_SOC: STRATEGIC_EXPOSURE_REPORT</div>
+    <div style="font-size:10px; color:#555;">CLASSIFICATION: CONFIDENTIAL // OT_INFRASTRUCTURE_STATE</div>
+</div>
+
+<div class="no-print" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:48px;">
+    <div>
+        <div class="brand-badge" style="display: inline-block; padding: 4px 12px; border: 1px solid var(--accent2); border-radius: 4px; font-family: 'Space Grotesk', sans-serif; font-size: 10px; color: var(--accent2); font-weight: 700; letter-spacing: 4px; margin-bottom: 16px;">
+            STRATEGIC_OVERVIEW_v3.0
+        </div>
+        <h1 style="font-size:28px; font-weight:800; margin-top:8px; font-family:'Outfit'; letter-spacing:-0.5px; color:var(--text-bright);">Executive Threat Hub</h1>
+        <p style="font-size:12px; color:var(--muted); max-width:600px; margin-top:10px;">High-level governance dashboard monitoring network health, remediation efficiency, and cross-segment risk exposure.</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px;">
+        <div id="syncStatus" style="display:flex; align-items:center; gap:8px; padding:8px 16px; border-radius:30px; background:rgba(34,197,94,0.05); border:1px solid rgba(34,197,94,0.2); animation: breathe 3s infinite;">
+            <span style="width:8px; height:8px; background:#22c55e; border-radius:50%; box-shadow:0 0 10px #22c55e;"></span>
+            <span style="font-family:'Space Grotesk'; font-size:10px; font-weight:800; color:#22c55e; letter-spacing:1px;">LIVE_SYNC_ACTIVE</span>
+        </div>
+        <button onclick="window.print()" class="nexus-btn" style="background:var(--accent2); border:none; padding:12px 24px; border-radius:8px; font-weight:700;">GENERATE_TACTICAL_PDF</button>
+    </div>
+</div>
+
+<!-- Key Performance Indicators -->
+<div class="dash-row" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 32px;">
+    <div class="card-flat" style="text-align:center; padding:32px;">
+        <div style="font-size:11px; color:var(--muted); letter-spacing:1px; margin-bottom:12px;">MTTR (MEAN_RECOVERY)</div>
+        <div style="font-size:36px; font-weight:800; color:var(--accent2); font-family:'Outfit';" data-metric="mttr" data-base="{{ gov.mttr_hours }}">{{ gov.mttr_hours }}h</div>
+        <div style="font-size:10px; margin-top:8px; opacity:0.6;">-12% vs last week</div>
+    </div>
+    <div class="card-flat" style="text-align:center; padding:32px;">
+        <div style="font-size:11px; color:var(--muted); letter-spacing:1px; margin-bottom:12px;">RESOLUTION_RATE</div>
+        <div style="font-size:36px; font-weight:800; color:#22c55e; font-family:'Outfit';">{{ gov.resolution_rate }}%</div>
+        <div style="font-size:10px; margin-top:8px; opacity:0.6;">High Availability Zone</div>
+    </div>
+    <div class="card-flat" style="text-align:center; padding:32px;">
+        <div style="font-size:11px; color:var(--muted); letter-spacing:1px; margin-bottom:12px;">AVG_ASSET_RISK</div>
+        <div style="font-size:36px; font-weight:800; color:var(--high); font-family:'Outfit';">{{ gov.avg_risk_score }}</div>
+        <div style="font-size:10px; margin-top:8px; opacity:0.6;">Deteriorating (+5pts)</div>
+    </div>
+    <div class="card-flat" style="text-align:center; padding:32px;">
+        <div style="font-size:11px; color:var(--muted); letter-spacing:1px; margin-bottom:12px;">ANALYST_LOAD</div>
+        <div style="font-size:36px; font-weight:800; color:var(--text-bright); font-family:'Outfit';">{{ gov.analyst_efficiency }}x</div>
+        <div style="font-size:10px; margin-top:8px; opacity:0.6;">Efficiency Multiplier</div>
+    </div>
+</div>
+
+<div class="dash-row" style="grid-template-columns: 1.5fr 1fr; margin-bottom:32px;">
+    <!-- Exposure Trend -->
+    <div class="card-flat" style="padding:32px;">
+        <h3 style="margin-bottom:24px;">📈 30-Day Threat Exposure Trend</h3>
+        <div style="height:280px;">
+            <canvas id="trendChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- Status Distribution -->
+    <div class="card-flat" style="padding:32px;">
+        <h3 style="margin-bottom:24px;">🎯 Remediation Lifecycle</h3>
+        <div style="height:280px; position:relative; display:flex; justify-content:center; align-items:center;">
+            <canvas id="lifecycleChart"></canvas>
+            <div style="position:absolute; text-align:center; pointer-events:none;">
+               <div style="font-size:24px; font-weight:800; color:var(--text-bright); font-family:'Outfit';">{{ gov.total_managed }}</div>
+               <div style="font-size:10px; color:var(--muted); text-transform:uppercase;">TOTAL_CASES</div>
+           </div>
+        </div>
+    </div>
+</div>
+
+<div class="dash-row" style="grid-template-columns: 1fr 1fr;">
+    <!-- Asset Vulnerability Matrix -->
+    <div class="card-flat">
+        <h3>🛡️ Top Vulnerable Industrial Segments</h3>
+        <div class="summary-list">
+            {% for asset, count in stats.device_dist.items() %}
+            <div style="margin-bottom: 20px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
+                    <span style="font-weight:700; color:var(--text-bright);">ZONE: {{ asset }}</span>
+                    <span style="color:var(--accent2);">RANK: #{{ loop.index }}</span>
+                </div>
+                <div style="height:6px; background:var(--surface2); border-radius:3px; overflow:hidden;">
+                    <div style="height:100%; background:var(--accent2); width:{{ (count / stats.total_detections * 100)|int }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Rule Frequency -->
+    <div class="card-flat">
+        <h3>🚨 Detection Rule Frequency</h3>
+        <canvas id="ruleFrequencyChart" style="max-height: 240px;"></canvas>
+    </div>
+</div>
+
+<div class="print-footer" style="display:none; margin-top:40px; border-top:1px solid #ddd; padding-top:12px; font-size:10px; color:#777; text-align:center;">
+    SENTINEL SYSTEM AUTOMATED REPORT // GENERATED BY {{ session.user }} // [CONFIDENTIAL_INTERNAL_USE]
+</div>
+
+<script>
+Chart.defaults.color = '#64748b';
+Chart.defaults.font.family = 'Inter';
+
+// Lifecycle Doughnut
+const govData = {{ gov.status_dist | tojson }};
+new Chart(document.getElementById('lifecycleChart'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(govData),
+    datasets: [{
+      data: Object.values(govData),
+      backgroundColor: ['#E84393', '#F59E0B', '#22C55E'],
+      borderWidth: 0,
+      hoverOffset: 12
+    }]
+  },
+  options: { cutout: '80%', plugins: { legend: { display: false } } }
+});
+
+// Exposure Trend (Line)
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: ['W1', 'W2', 'W3', 'W4'],
+    datasets: [
+        { label: 'Ingested', data: [12, 19, 14, 25], borderColor: 'var(--accent2)', tension: 0.4, fill: true, backgroundColor: 'rgba(14, 165, 233, 0.1)' },
+        { label: 'Resolved', data: [8, 12, 15, 22], borderColor: '#22c55e', tension: 0.4 }
+    ]
+  },
+  options: {
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom' } },
+    scales: { 
+        x: { grid: { display: false } },
+        y: { grid: { color: 'rgba(128,128,128,0.1)', drawBorder: false } }
+    }
+  }
+});
+
+// Rule Frequency (Radar or Bar)
+const ruleData = {{ stats.top_rules | tojson }};
+new Chart(document.getElementById('ruleFrequencyChart'), {
+  type: 'bar',
+  data: {
+    labels: Object.keys(ruleData).slice(0, 5),
+    datasets: [{
+      label: 'Trigger Count',
+      data: Object.values(ruleData).slice(0, 5),
+      backgroundColor: 'rgba(14, 165, 233, 0.6)',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false } }
+  }
+});
+
+// Strategic Pulse Engine
+setInterval(() => {
+    const flicker = (Math.random() * 0.4 - 0.2).toFixed(2);
+    const mttrEl = document.querySelector('[data-metric="mttr"]');
+    if (mttrEl) {
+        const base = parseFloat(mttrEl.getAttribute('data-base'));
+        mttrEl.innerText = (base + parseFloat(flicker)).toFixed(1) + 'h';
+    }
+}, 4000);
+</script>
+
+<style>
+@keyframes breathe {
+    0% { opacity: 0.6; transform: scale(0.98); }
+    50% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0.6; transform: scale(0.98); }
+}
+
+@media print {
+    @page { margin: 1.5cm; size: A4; }
+    body { background: #fff !important; color: #000 !important; font-family: 'Inter', system-ui, sans-serif !important; }
+    .sidebar, .no-print, .theme-toggle, #themeBtn, #themeBtn2, #syncStatus, .topbar { display: none !important; }
+    .main, .container { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; border: none !important; }
+    .dash-row { display: block !important; margin-bottom: 0 !important; }
+    .card-flat { 
+        background: #fff !important; border: 1px solid #eee !important; box-shadow: none !important; 
+        margin-bottom: 32px !important; break-inside: avoid; border-radius: 4px !important; 
+        padding: 24px !important; width: 100% !important;
+    }
+    .print-header { display: flex !important; margin-bottom: 40px !important; border-bottom: 2px solid #000 !important; padding-bottom: 15px !important; }
+    .print-footer { display: block !important; margin-top: 40px !important; border-top: 1px solid #eee !important; padding-top: 15px !important; }
+    h1, h2, h3 { color: #000 !important; margin-top: 0 !important; }
+    h3 { font-size: 15px !important; font-weight: 700 !important; opacity: 0.9 !important; border-bottom: 1px solid #eee !important; padding-bottom: 10px !important; margin-bottom: 20px !important; }
+    canvas { max-width: 100% !important; height: auto !important; max-height: 280px !important; page-break-inside: avoid; }
+    .stat-card.stat-card:before { display: none !important; }
+    .summary-list .dot { border: 1px solid #000 !important; }
+}
+</style>
+{% endblock %}

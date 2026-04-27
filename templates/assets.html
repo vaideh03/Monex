@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block page_title %}Tactical Asset Registry{% endblock %}
+
+{% block content %}
+<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:48px; text-align:center;">
+    <div class="brand-badge" style="display: inline-block; padding: 4px 12px; border: 1px solid var(--accent); border-radius: 4px; font-family: 'Space Grotesk', sans-serif; font-size: 10px; color: var(--accent); font-weight: 700; letter-spacing: 4px; margin-bottom: 16px;">
+        NODE_INVENTORY_v1.0
+    </div>
+    <h1 style="font-size:28px; font-weight:800; margin-top:8px; font-family:'Outfit'; letter-spacing:-0.5px; color:var(--text-bright);">Tactical Asset Registry</h1>
+    <p style="font-size:12px; color:var(--muted); max-width:600px; margin-top:10px;">Centralized command for discovered PLCs, Controllers, and Operational Workstations across the segments.</p>
+</div>
+
+<div class="dash-row" style="grid-template-columns: 1fr;">
+    <div class="card-flat" style="padding:0;">
+        <div style="padding:24px; border-bottom:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; background:var(--surface-accent);">
+            <div style="font-size:11px; font-weight:700; letter-spacing:1px; color:var(--muted);">DISCOVERED_NODES // ({{ assets | length }})</div>
+            <div style="display:flex; gap:16px;">
+                <input type="text" placeholder="FILTER_BY_IP_OR_NAME" style="background:var(--surface); border:1px solid var(--border-subtle); border-radius:6px; padding:6px 12px; font-size:11px; color:var(--text); width:240px;">
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
+                <thead style="background:var(--surface-accent); color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:1px;">
+                    <tr>
+                        <th style="padding:16px 24px;">Asset Identity</th>
+                        <th style="padding:16px 24px;">Classification</th>
+                        <th style="padding:16px 24px;">Connectivity Status</th>
+                        <th style="padding:16px 24px;">Risk Exposure</th>
+                        <th style="padding:16px 24px;">Priority</th>
+                        {% if session.access_level != 'L1' %}
+                        <th style="padding:16px 24px; text-align:right;">Operational Command</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asset in assets %}
+                    <tr style="border-bottom:1px solid var(--border-subtle); transition: background 0.2s;" onmouseover="this.style.background='var(--surface-accent)'" onmouseout="this.style.background='transparent'">
+                        <td style="padding:20px 24px;">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <div style="width:40px; height:40px; background:var(--surface-accent); border-radius:10px; display:flex; align-items:center; justify-content:center; border:1px solid var(--border-subtle);">
+                                    {% if asset.type == 'PLC' %} 🤖 {% elif asset.type == 'HMI' %} 🖥️ {% else %} 📡 {% endif %}
+                                </div>
+                                <div>
+                                    <div style="font-weight:800; color:var(--text-bright); font-family:monospace; font-size:14px;">{{ asset.name }}</div>
+                                    <div style="font-size:10px; color:var(--muted); margin-top:2px;">FIRST_SEEN: {{ asset.first_seen }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding:20px 24px;">
+                            <span style="font-size: 10px; padding: 4px 10px; border-radius: 6px; font-weight: 700; background:var(--surface2); color:var(--accent); border:1px solid var(--accent);">
+                                {{ asset.type }}
+                            </span>
+                        </td>
+                        <td style="padding:20px 24px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div class="pulse-indicator" style="width:8px; height:8px; border-radius:50%; 
+                                    {% if asset.status == 'ACTIVE' %} background:#22c55e; box-shadow:0 0 10px #22c55e;
+                                    {% elif asset.status == 'AT_RISK' %} background:var(--critical); box-shadow:0 0 10px var(--critical);
+                                    {% else %} background:var(--muted); {% endif %}">
+                                </div>
+                                <span style="font-size:11px; font-family:monospace; color:var(--text-bright);">{{ asset.status }}</span>
+                            </div>
+                        </td>
+                        <td style="padding:20px 24px;">
+                            <div style="display:flex; flex-direction:column; gap:4px; width:120px;">
+                                <div style="display:flex; justify-content:space-between; font-size:10px;">
+                                    <span style="color:var(--muted);">THREAT_LOAD</span>
+                                    <span style="color:{% if asset.risk_score > 50 %}var(--critical){% else %}var(--accent2){% endif %}; font-weight:700;">{{ asset.risk_score }}</span>
+                                </div>
+                                <div style="height:4px; background:var(--surface2); border-radius:2px; overflow:hidden;">
+                                    <div style="height:100%; background:{% if asset.risk_score > 50 %}var(--critical){% else %}var(--accent2){% endif %}; width:{{ asset.risk_score if asset.risk_score <= 100 else 100 }}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding:20px 24px;">
+                            <span style="font-size:11px; font-weight:800; color:{% if asset.importance == 'CRITICAL' %}var(--critical){% elif asset.importance == 'HIGH' %}var(--high){% else %}var(--muted){% endif %};">
+                                {{ asset.importance }}
+                            </span>
+                        </td>
+                        {% if session.access_level != 'L1' %}
+                        <td style="padding:20px 24px; text-align:right;">
+                            <button class="btn btn-sm" style="border-radius:6px; font-size:10px; padding:6px 12px; background:var(--surface-accent); border:1px solid var(--border-subtle);" onclick="editAsset('{{ asset.id }}', '{{ asset.type }}', '{{ asset.importance }}')">EDIT_NODE</button>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Panel -->
+<div class="panel-overlay" id="assetPanel-overlay" onclick="closePanel('assetPanel')"></div>
+<div class="panel" id="assetPanel" style="width:400px; padding:32px;">
+    <div style="margin-bottom:32px; border-bottom:1px solid var(--border-subtle); padding-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-family:'Outfit';">Configure Node</h3>
+        <span onclick="closePanel('assetPanel')" style="cursor:pointer; opacity:0.6; font-size:24px;">×</span>
+    </div>
+    
+    <form id="editForm" method="POST" action="/api/assets/update">
+        <input type="hidden" name="asset_id" id="edit_id">
+        
+        <div style="margin-bottom:24px;">
+            <label style="display:block; font-size:10px; color:var(--muted); margin-bottom:8px; font-weight:700; letter-spacing:1px;">EQUIPMENT_TYPE</label>
+            <select name="type" id="edit_type" style="width:100%; background:var(--surface-accent); border:1px solid var(--border-subtle); border-radius:8px; padding:12px; color:var(--text-bright); font-size:13px;">
+                <option value="PLC">Programmable Logic Controller (PLC)</option>
+                <option value="HMI">Human Machine Interface (HMI)</option>
+                <option value="ENGINEERING_STATION">Engineering Station</option>
+                <option value="OT_SERVER">Industrial Server</option>
+                <option value="NETWORK_GATEWAY">Network Gateway</option>
+                <option value="SENSORS">Industrial Sensors</option>
+                <option value="UNKNOWN">Unclassified Node</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom:32px;">
+            <label style="display:block; font-size:10px; color:var(--muted); margin-bottom:8px; font-weight:700; letter-spacing:1px;">IMPORTANCE_LEVEL</label>
+            <select name="importance" id="edit_importance" style="width:100%; background:var(--surface-accent); border:1px solid var(--border-subtle); border-radius:8px; padding:12px; color:var(--text-bright); font-size:13px;">
+                <option value="CRITICAL">CRITICAL_INFRASTRUCTURE</option>
+                <option value="HIGH">HIGH_PRIORITY</option>
+                <option value="MEDIUM">STANDARD_OPERATIONS</option>
+                <option value="LOW">NON_ESSENTIAL</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:14px; border-radius:8px; font-weight:800; background:var(--accent); border:none;">SYNCHRONIZE_METADATA</button>
+    </form>
+</div>
+
+<script>
+function editAsset(id, type, importance) {
+    document.getElementById('edit_id').value = id;
+    document.getElementById('edit_type').value = type;
+    document.getElementById('edit_importance').value = importance;
+    openPanel('assetPanel');
+}
+
+function openPanel(id) {
+    document.getElementById(id).classList.add('active');
+    document.getElementById(id + '-overlay').classList.add('active');
+}
+
+function closePanel(id) {
+    document.getElementById(id).classList.remove('active');
+    document.getElementById(id + '-overlay').classList.remove('active');
+}
+</script>
+
+<style>
+.pulse-indicator {
+    animation: pulsar 2s infinite;
+}
+@keyframes pulsar {
+    0% { opacity: 0.4; }
+    50% { opacity: 1; }
+    100% { opacity: 0.4; }
+}
+
+.panel.active { transform: translateX(0); }
+.panel-overlay.active { display: block; opacity: 1; }
+</style>
+{% endblock %}

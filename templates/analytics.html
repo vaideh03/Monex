@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block page_title %}Security analytics{% endblock %}
+
+{% block content %}
+<!-- Tactical Analytics Cluster -->
+
+<div class="top-stats-row" style="justify-content: center; gap: 64px; border-bottom:1px solid var(--border-subtle); padding-bottom:32px; margin-bottom:48px; position:relative;">
+  <!-- Period indicator badge -->
+  <div style="position:absolute; top:0; right:0; font-family:'Space Grotesk'; font-size:9px; font-weight:800; letter-spacing:2px; color:var(--accent2); background:rgba(14,165,233,0.08); border:1px solid rgba(14,165,233,0.2); padding:4px 12px; border-radius:6px;">⏱ {{ period_label | upper }}</div>
+  <div class="stat-inline">
+    <div class="stat-val-h" style="font-size:38px;">{{ stats.total_files }}</div>
+    <div class="stat-lbl-h">REGISTRY_FILES</div>
+  </div>
+  <div class="stat-inline">
+    <div class="stat-val-h" style="font-size:38px; color:var(--accent2);">{{ stats.total_events }}</div>
+    <div class="stat-lbl-h">TOTAL_THREAT_VECTORS</div>
+  </div>
+  <div class="stat-inline">
+    <div class="stat-val-h" style="font-size:38px; color:var(--accent);">{{ stats.total_detections }}</div>
+    <div class="stat-lbl-h">ENGINE_DETECTIONS</div>
+  </div>
+</div>
+
+<!-- HERO ANALYTICS SECTION (70/30) -->
+<div class="dash-row" style="grid-template-columns: 2.2fr 1fr; gap:32px; margin-bottom:32px;">
+  <div class="card-flat" style="padding:32px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+        <div>
+            <h3 style="margin:0; font-size:18px; color:var(--text-bright); font-family:'Outfit';">Global Event Velocity</h3>
+            <p style="font-size:12px; color:var(--muted); margin-top:4px;">Multi-vector traffic aggregation &mdash; <span id="heroAnalyticsLabel" style="color:var(--accent2); font-weight:700;">{{ period_label }}</span></p>
+        </div>
+        <div style="display:flex; gap:16px; align-items:center;">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span style="width:10px; height:10px; border-radius:50%; background:var(--accent2);"></span>
+                <span style="font-size:11px; color:var(--muted);">Total Events</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span style="width:10px; height:10px; border-radius:50%; background:var(--accent);"></span>
+                <span style="font-size:11px; color:var(--muted);">Detections</span>
+            </div>
+            <select onchange="updateAnalyticsChart('hero', this.value, this.options[this.selectedIndex].text)" class="chart-period-picker">
+              <option value="1h">1H</option><option value="24h">24H</option><option value="7d">7D</option><option value="30d">30D</option><option value="90d">90D</option><option value="all" selected>ALL</option>
+            </select>
+        </div>
+    </div>
+
+    <div style="height: 280px; position:relative;">
+        <canvas id="heroAnalyticsChart"></canvas>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:24px;">
+     <div class="card-flat" style="flex:1; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(135deg, rgba(14,165,233,0.1), transparent);">
+        <div class="stat-lbl-h">ANOMALY_INDEX</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:12px;">
+           <div class="stat-val-h" style="font-size:42px; color:var(--accent2);">84.2</div>
+           <div class="trend-pill up">+12.1%</div>
+        </div>
+     </div>
+     <div class="card-flat" style="flex:1; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(135deg, rgba(237,61,145,0.1), transparent);">
+        <div class="stat-lbl-h">RISK_AGGREGATION</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:12px;">
+           <div class="stat-val-h" style="font-size:42px; color:var(--accent);">{{ stats.avg_risk_score }}</div>
+           <div class="trend-pill down" style="color:var(--critical); border-color:rgba(239,68,68,0.2); background:rgba(239,68,68,0.05);">-5.2%</div>
+        </div>
+     </div>
+  </div>
+</div>
+
+<div class="dash-row" style="grid-template-columns: 1.2fr 1fr 1fr; gap:32px; margin-bottom:32px;">
+  <div class="card-flat">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; border:none; padding:0;">📡 Severity Distribution</h3>
+      <select onchange="updateAnalyticsChart('severity', this.value)" class="chart-period-picker">
+        <option value="1h">1H</option><option value="24h">24H</option><option value="7d">7D</option><option value="30d">30D</option><option value="90d">90D</option><option value="all" selected>ALL</option>
+      </select>
+    </div>
+    <div style="height:200px; display:flex; justify-content:center; align-items:center; position:relative;">
+        <canvas id="sevDoughnutChart"></canvas>
+        <div style="position:absolute; text-align:center; pointer-events:none;">
+            <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;">Critical</div>
+            <div style="font-size:24px; font-weight:800; color:var(--critical); font-family:'Outfit';">{{ stats.severity_dist.CRITICAL or 0 }}</div>
+        </div>
+    </div>
+  </div>
+  <div class="card-flat">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; border:none; padding:0;">🛡️ Priority</h3>
+      <select onchange="updateAnalyticsChart('priority', this.value)" class="chart-period-picker">
+        <option value="1h">1H</option><option value="24h">24H</option><option value="7d">7D</option><option value="30d">30D</option><option value="90d">90D</option><option value="all" selected>ALL</option>
+      </select>
+    </div>
+    <div style="height:200px;">
+        <canvas id="priorityChart"></canvas>
+    </div>
+  </div>
+  <div class="card-flat">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; border:none; padding:0;">🏷️ Protocol</h3>
+      <select onchange="updateAnalyticsChart('device', this.value)" class="chart-period-picker">
+        <option value="1h">1H</option><option value="24h">24H</option><option value="7d">7D</option><option value="30d">30D</option><option value="90d">90D</option><option value="all" selected>ALL</option>
+      </select>
+    </div>
+    <div style="height:200px;">
+        <canvas id="devicePolarChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="dash-row" style="grid-template-columns: 1fr 1fr;">
+  <!-- Top Rules Fired -->
+  <div class="card-flat">
+    <h3>🏆 Top Detection Rules Fired</h3>
+    <div class="incident-list">
+      {% if stats.top_rules %}
+        {% for rule, count in stats.top_rules.items() %}
+        <div class="inc-list-item">
+          <div style="flex:1;">
+             <div class="inc-title" style="margin-top:4px;">{{ rule }}</div>
+             <div class="risk-bar" style="width:200px; margin-top:8px;">
+                <div class="risk-fill" style="width:{{ ((count / stats.total_detections) * 100)|int if stats.total_detections else 0 }}%; background:#0984E3;"></div>
+             </div>
+          </div>
+          <div class="inc-meta">
+             <div style="color:var(--text-bright); font-size:16px;">{{ count }}</div>
+             <div style="font-size:11px;">fires</div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="padding:20px; color:var(--muted); text-align:center;">No detections fired yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Incident Risk Summary Table -->
+  <div class="card-flat">
+    <h3>📁 Risk Summary by Incident</h3>
+    <div class="incident-list">
+      {% for inc in incidents %}
+      <div class="inc-list-item">
+        <div style="flex:1;">
+           <span class="status-pill" style="{% if inc.risk.score>=50 %}background:#e84393;color:var(--text-bright);{% else %}background:#00b894;color:var(--text-bright);{% endif %}">{{ inc.risk.label }}</span>
+           <div class="inc-title" style="margin-top:10px;">
+              <a href="/incident/{{ inc.incident_id }}" style="color:var(--text); text-decoration:none;">{{ inc.incident_id }}</a>
+           </div>
+           <div class="inc-sub">{{ inc.event_count }} events | {{ inc.detections | length }} detections</div>
+        </div>
+        <div class="inc-meta" style="min-width:60px;">
+            <div style="color:var(--text-bright); font-size:18px; font-weight:700; margin-bottom:4px;">{{ inc.risk.score }}</div>
+            <div style="font-size:11px;">Risk Score</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+Chart.defaults.color = '#64748b';
+Chart.defaults.font.family = 'Inter';
+
+const COLORS = { CRITICAL:'#ed3d91', HIGH:'#f59e0b', MEDIUM:'#ca8a04', LOW:'#22c55e', INFO:'#0ea5e9', NONE:'#475569' };
+
+window.analyticsCharts = {};
+
+// ── Hero Hero Hero Analytics ──
+const heroCtx = document.getElementById('heroAnalyticsChart').getContext('2d');
+const tl = {{ stats.monthly_trend | tojson }};
+const labels = Object.keys(tl).length ? Object.keys(tl) : ["Jan", "Feb", "Mar", "Apr", "May"];
+const dataEvents = Object.keys(tl).length ? Object.values(tl) : [140, 220, 160, 480, 210];
+const dataHits = dataEvents.map(v => Math.max(0, v * 0.4 + Math.random()*20));
+
+const blueGrad = heroCtx.createLinearGradient(0, 0, 0, 280);
+blueGrad.addColorStop(0, 'rgba(14,165,233,0.3)');
+blueGrad.addColorStop(1, 'rgba(14,165,233,0)');
+
+const pinkGrad = heroCtx.createLinearGradient(0, 0, 0, 280);
+pinkGrad.addColorStop(0, 'rgba(237,61,145,0.2)');
+pinkGrad.addColorStop(1, 'rgba(237,61,145,0)');
+
+window.analyticsCharts.hero = new Chart(heroCtx, {
+  type: 'line',
+  data: { 
+    labels: labels,
+    datasets:[
+      { label:'Events', data: dataEvents, fill:true, backgroundColor: blueGrad, borderColor:'#0ea5e9', borderWidth:3, tension:0.4, pointRadius:0, pointHoverRadius:6 },
+      { label:'Hits', data: dataHits, fill:true, backgroundColor: pinkGrad, borderColor:'#ed3d91', borderWidth:2, borderDash: [5, 5], tension:0.4, pointRadius:0 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{grid:{color:'rgba(255,255,255,0.05)'}, beginAtZero: true} } }
+});
+
+// Severity Doughnut
+const sd = {{ stats.severity_dist | tojson }};
+window.analyticsCharts.severity = new Chart(document.getElementById('sevDoughnutChart'), {
+  type: 'doughnut',
+  data: { labels: Object.keys(sd), datasets:[{ data: Object.values(sd), backgroundColor: Object.keys(sd).map(k=>COLORS[k]||'#6b7fa3'), borderWidth: 0, hoverOffset:10 }] },
+  options: { cutout: '80%', plugins:{ legend:{ display:false } } }
+});
+
+// Priority Bar
+const pd = {{ stats.priority_dist | tojson }};
+const pColors = { P1:'#ed3d91', P2:'#f59e0b', P3:'#0ea5e9', P4:'#22c55e' };
+window.analyticsCharts.priority = new Chart(document.getElementById('priorityChart'), {
+  type: 'bar',
+  data: { labels: Object.keys(pd), datasets:[{ data: Object.values(pd), backgroundColor: Object.keys(pd).map(k=>pColors[k]||'#6b7fa3'), borderRadius:6, barThickness: 12 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{grid:{color:'rgba(255,255,255,0.05)'}} } }
+});
+
+// Protocol Polar
+const dd = {{ stats.device_dist | tojson }};
+window.analyticsCharts.device = new Chart(document.getElementById('devicePolarChart'), {
+  type: 'polarArea',
+  data: { labels: Object.keys(dd), datasets:[{ data: Object.values(dd), backgroundColor: ['rgba(237,61,145,0.5)', 'rgba(14,165,233,0.5)', 'rgba(34,197,94,0.5)', 'rgba(245,158,11,0.5)'], borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins:{legend:{display:false}}, scales:{ r:{ grid:{color:'rgba(255,255,255,0.05)'}, ticks:{display:false} } } }
+});
+
+// ── Generic Async Updater ──
+async function updateAnalyticsChart(chartKey, period, labelText) {
+    try {
+        const res = await fetch(`/api/stats?period=${period}`);
+        const stats = await res.json();
+        const chart = window.analyticsCharts[chartKey];
+        if (!chart) return;
+        
+        switch (chartKey) {
+            case 'hero':
+                if (labelText) document.getElementById('heroAnalyticsLabel').innerText = 'Last ' + labelText;
+                const labs = Object.keys(stats.monthly_trend);
+                chart.data.labels = labs.length ? labs : ["Jan", "Feb", "Mar"];
+                const evData = labs.length ? Object.values(stats.monthly_trend) : [0,0,0];
+                const hitData = evData.map(v => Math.max(0, v * 0.4 + Math.random()*20));
+                chart.data.datasets[0].data = evData;
+                chart.data.datasets[1].data = hitData;
+                break;
+            case 'severity':
+                chart.data.labels = Object.keys(stats.severity_dist);
+                chart.data.datasets[0].data = Object.values(stats.severity_dist);
+                chart.data.datasets[0].backgroundColor = Object.keys(stats.severity_dist).map(k=>COLORS[k]||'#6b7fa3');
+                document.querySelector('#sevDoughnutChart + div > div:nth-child(2)').innerText = stats.severity_dist['CRITICAL'] || 0;
+                break;
+            case 'priority':
+                chart.data.labels = Object.keys(stats.priority_dist);
+                chart.data.datasets[0].data = Object.values(stats.priority_dist);
+                chart.data.datasets[0].backgroundColor = Object.keys(stats.priority_dist).map(k=>pColors[k]||'#6b7fa3');
+                break;
+            case 'device':
+                chart.data.labels = Object.keys(stats.device_dist);
+                chart.data.datasets[0].data = Object.values(stats.device_dist);
+                break;
+        }
+        chart.update();
+    } catch (e) {
+        console.error('Update failed:', e);
+    }
+}
+
+</script>
+{% endblock %}

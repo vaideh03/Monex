@@ -1,0 +1,42 @@
+{
+    "ID-1": {
+        "password": "scrypt:32768:8:1$tVHLTIvbZcDD277T$a05338d6551ed762bc515b168e560e27a05c909eaa6d26a67ee42eba23832b450cf7defc4843d71e0a836286bb4477aaa45b6f50721b11c4a17244e037f39b01",
+        "full_name": "Vaidehi",
+        "organization": "Hindalco ",
+        "role": "Admin",
+        "access_level": "L3",
+        "email": "vaidehiahir22@gnu.ac.in"
+    },
+    "ID-1001": {
+        "password": "scrypt:32768:8:1$qqVdKk3ZDTB7i0qt$c1ac0098f7c862a36de51cf804d43a5903b36f611ac7909dc8b31390f971e9a660fd299f98390f24dfde8a6bdd8b2c372efd5a86e40ee143a0c2fa449bafbf7f",
+        "full_name": "Vaidehi Ahir ",
+        "organization": "Hindalco ",
+        "role": "Intern",
+        "access_level": "L1",
+        "email": "vaidehi.ahir@hindalco.com"
+    },
+    "ID-1002": {
+        "password": "scrypt:32768:8:1$zFHywWf3PwLDfBKD$74561b45f382b405b6e4e6cd43f38803b72fc7e95fc03d6e52cb9faa809218f34b3ff8ac3bba86eb45043bed5fec940713afd16d766daf630b6bc18a36fe7cb2",
+        "full_name": "ABC",
+        "organization": "Hindalco ",
+        "role": "Intern",
+        "access_level": "L1",
+        "email": "abc@hindalco.com"
+    },
+    "ID-3003": {
+        "password": "scrypt:32768:8:1$7l7WrhjcapcssUpp$72bcc79ac442114784e54fe4f96563689ba80b70af540322395753cd0bbb0f1663b850dd93b32d8b0c2ca5d61b11aee8a8d8489fab026ebacc304492469d4d3b",
+        "full_name": "Vee",
+        "organization": "XYZ",
+        "role": "Intern",
+        "access_level": "L1",
+        "email": "vaidehiahir031004@gmail.com"
+    },
+    "ID-75345": {
+        "password": "scrypt:32768:8:1$RNvJZzPv4wfnVLMO$8afc8d906b3fd62a8ea28c951e2579650f1ae99d657e7721f7375f29309db1f85be340819c7b9d5f2008b5f114da465123226eed351a079e1d0caa26311adeeb",
+        "full_name": "Nathubhai Ahir",
+        "organization": "Hindalco",
+        "role": "Intern",
+        "access_level": "L1",
+        "email": "ahirnathubhai991@gmail.com"
+    }
+}

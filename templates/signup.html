@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %} | Access Clearance Request{% endblock %}
+
+{% block content %}
+<!-- Tactical HUD Layer (Non-interactive visual depth) -->
+<div class="hud-overlay" style="position: fixed; inset: 0; pointer-events: none; z-index: 1;">
+    <!-- Top-Left Monitoring -->
+    <div style="position: absolute; top: 40px; left: 40px; text-align: left; opacity: 0.4;">
+        <div style="font-family: 'Space Grotesk', monospace; font-size: 10px; color: var(--accent2); letter-spacing: 2px;">IDENT_PROT: LEVEL_{{ range(1, 9)|random }}</div>
+        <div style="height: 2px; width: 30px; background: var(--accent2); margin: 8px 0;"></div>
+        <div style="font-size: 9px; line-height: 1.6; font-family: monospace;">
+            PKI: RSA_{{ range(2000, 4096)|random }}<br>
+            SIG: SHA3-512<br>
+            GMT: {{ range(0, 24)|random }}:{{ range(10, 60)|random }}
+        </div>
+    </div>
+
+    <!-- Top-Right Monitoring -->
+    <div style="position: absolute; top: 40px; right: 40px; text-align: right; opacity: 0.4;">
+        <div style="font-family: 'Space Grotesk', monospace; font-size: 10px; color: var(--accent); letter-spacing: 1px;">CLEARANCE_AUTH: SOC_PRIME</div>
+        <div style="height: 2px; width: 30px; background: var(--accent); margin: 8px 0 0 auto;"></div>
+        <div style="font-size: 9px; line-height: 1.6; font-family: monospace;">
+            NODE: {{ range(100, 999)|random }}<br>
+            SEED: 0x{{ range(1000, 9999)|random }}<br>
+            STATUS: ACTIVE
+        </div>
+    </div>
+
+    <!-- Background Data Stream Panels -->
+    <div style="position: absolute; top: 10%; right: 5%; width: 150px; height: 300px; opacity: 0.05; font-family: monospace; font-size: 8px; overflow: hidden; pointer-events: none;">
+        {% for i in range(40) %}
+        {{ range(100000, 999999)|random }}{{ range(100000, 999999)|random }}<br>
+        {% endfor %}
+    </div>
+</div>
+
+<div style="min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; z-index: 2; padding-top: 40px;">
+    
+    <!-- Unified Central Identity Upgrade -->
+    <div style="margin-bottom: 48px; text-align: center;">
+        <div class="brand-badge" style="display: inline-block; padding: 4px 12px; border: 1px solid var(--accent2); border-radius: 4px; font-family: 'Space Grotesk', sans-serif; font-size: 11px; color: var(--accent2); font-weight: 700; letter-spacing: 4px; margin-bottom: 20px; animation: pulseGlow 4s infinite alternate;">
+            SENTINEL_SOC
+        </div>
+        <h2 style="font-size: 11px; color: var(--muted); letter-spacing: 3px; font-weight: 600; text-transform: uppercase;">Access Provisioning Terminal</h2>
+    </div>
+
+    <!-- Signup Portal Card Upgrade -->
+    <div class="card-flat signup-card" style="width: 100%; max-width: 620px; background: var(--surface); backdrop-filter: blur(50px); -webkit-backdrop-filter: blur(50px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 40px 150px var(--shadow); border-radius: 44px; padding: 64px; position: relative; overflow: visible;">
+        
+        <!-- Animated Corner Brackets -->
+        <div style="position: absolute; top: -1px; right: -1px; width: 30px; height: 30px; border-top: 2px solid var(--accent2); border-right: 2px solid var(--accent2); border-top-right-radius: 44px;"></div>
+        <div style="position: absolute; bottom: -1px; left: -1px; width: 30px; height: 30px; border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent); border-bottom-left-radius: 44px;"></div>
+        
+        <div style="margin-bottom: 44px; text-align: center;">
+            <div style="font-size: 40px; margin-bottom: 24px; filter: drop-shadow(0 0 10px var(--accent2));">📡</div>
+            <h1 style="font-family: 'Outfit', sans-serif; font-size: 32px; color: var(--text-bright); margin-bottom: 8px; letter-spacing: -1px;">Request Clearance</h1>
+            <p style="font-size: 14px; color: var(--muted); font-weight: 500; font-family: 'Space Grotesk', monospace;">VERIFY_ANALYST_CREDENTIALS</p>
+        </div>
+
+        <form method="POST" action="/signup">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                <div class="form-group">
+                    <label for="username" style="font-size: 10px; margin-bottom: 12px; opacity: 0.6; display: block; font-weight: 700; letter-spacing: 1px;">ANALYST_ID</label>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="ID-{{ range(1000, 9999)|random }}" required 
+                           style="background: var(--surface-accent); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--text-bright); font-family: monospace;">
+                </div>
+                <div class="form-group">
+                    <label for="password" style="font-size: 10px; margin-bottom: 12px; opacity: 0.6; display: block; font-weight: 700; letter-spacing: 1px;">SECURITY_TOKEN</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required
+                           style="background: var(--surface-accent); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--text-bright); font-family: monospace;">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label for="full_name" style="font-size: 10px; margin-bottom: 12px; opacity: 0.6; display: block; font-weight: 700; letter-spacing: 1px;">FULL_IDENTITY</label>
+                <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Jane Analyst Doe" required 
+                       style="background: var(--surface-accent); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--text-bright);">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label for="email" style="font-size: 10px; margin-bottom: 12px; opacity: 0.6; display: block; font-weight: 700; letter-spacing: 1px;">EMAIL_ADDRESS <span style="color: var(--accent2);">(used for MFA)</span></label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="analyst@agency.gov" required 
+                       style="background: var(--surface-accent); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--text-bright);">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label for="organization" style="font-size: 10px; margin-bottom: 12px; opacity: 0.6; display: block; font-weight: 700; letter-spacing: 1px;">AFFILIATED_AGENCY</label>
+                <input type="text" id="organization" name="organization" class="form-control" placeholder="Global Cyber Defense" required 
+                       style="background: var(--surface-accent); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--text-bright);">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-bottom: 40px;">
+                <div class="form-group">
+                    <label for="role" style="font-size: 10px; margin-bottom: 12px; opacity: 0.6; display: block; font-weight: 700; letter-spacing: 1px;">DESIGNATED_ROLE</label>
+                    <input type="text" id="role" name="role" class="form-control" placeholder="Threat Hunter" required 
+                           style="background: var(--surface-accent); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--text-bright);">
+                </div>
+                <div class="form-group" style="position: relative;">
+                    <label style="font-size: 10px; margin-bottom: 12px; opacity: 0.6; display: block; font-weight: 700; letter-spacing: 1px;">ACCESS_PRIORITY</label>
+
+                    <!-- Hidden real input submitted with the form -->
+                    <input type="hidden" id="access_level" name="access_level" value="L1">
+
+                    <!-- Custom dropdown trigger -->
+                    <div id="customDropdown" onclick="toggleDropdown()"
+                         style="background: var(--surface-accent); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--text-bright); cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
+                        <span id="dropdownLabel">Tier 1 — Monitor</span>
+                        <span id="dropdownArrow" style="font-size: 10px; color: var(--muted); transition: transform 0.2s;">▼</span>
+                    </div>
+
+                    <!-- Custom options panel -->
+                    <div id="dropdownOptions"
+                         style="display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--surface-solid); border: 1px solid var(--border-subtle); border-radius: 14px; overflow: hidden; z-index: 999; box-shadow: 0 20px 60px rgba(0,0,0,0.6);">
+                        <div class="custom-option" data-value="L1" onclick="selectOption(this)" style="padding: 14px 18px; font-size: 13px; color: var(--text-bright); cursor: pointer; transition: background 0.15s; border-bottom: 1px solid var(--border-subtle);">
+                            Tier 1 — Monitor
+                        </div>
+                        <div class="custom-option" data-value="L2" onclick="selectOption(this)" style="padding: 14px 18px; font-size: 13px; color: var(--text-bright); cursor: pointer; transition: background 0.15s; border-bottom: 1px solid var(--border-subtle);">
+                            Tier 2 — Operational
+                        </div>
+                        <div class="custom-option" data-value="L3" onclick="selectOption(this)" style="padding: 14px 18px; font-size: 13px; color: var(--text-bright); cursor: pointer; transition: background 0.15s;">
+                            Tier 3 — Administrative
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+            .custom-option:hover { background: var(--surface-accent) !important; color: var(--accent2) !important; }
+            .custom-option.selected { color: var(--accent2) !important; }
+            </style>
+
+            <script>
+            function toggleDropdown() {
+                const opts = document.getElementById('dropdownOptions');
+                const arrow = document.getElementById('dropdownArrow');
+                const open = opts.style.display === 'block';
+                opts.style.display = open ? 'none' : 'block';
+                arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
+            }
+            function selectOption(el) {
+                document.getElementById('access_level').value = el.dataset.value;
+                document.getElementById('dropdownLabel').textContent = el.textContent.trim();
+                document.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
+                el.classList.add('selected');
+                document.getElementById('dropdownOptions').style.display = 'none';
+                document.getElementById('dropdownArrow').style.transform = 'rotate(0deg)';
+            }
+            // Close dropdown if clicking outside
+            document.addEventListener('click', function(e) {
+                if (!document.getElementById('customDropdown').contains(e.target) &&
+                    !document.getElementById('dropdownOptions').contains(e.target)) {
+                    document.getElementById('dropdownOptions').style.display = 'none';
+                    document.getElementById('dropdownArrow').style.transform = 'rotate(0deg)';
+                }
+            });
+            </script>
+
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 20px; font-size: 16px; border-radius: 16px; font-weight: 800; background: linear-gradient(135deg, var(--accent2), var(--accent)); border: none; letter-spacing: 2px; box-shadow: 0 15px 40px rgba(14, 165, 233, 0.3);">
+                INITIATE_PROVISIONING
+            </button>
+        </form>
+
+        <div style="margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border-subtle); text-align: center;">
+            <p style="font-size: 13px; color: var(--muted); margin: 0;">
+                Already cleared? <a href="{{ url_for('login') }}" style="color: var(--accent); text-decoration: none; font-weight: 700; border-bottom: 1px solid var(--accent);">Return to Tactical Portal</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Terminal Feed Footer -->
+    <div style="margin-top: 48px; font-family: 'Space Grotesk', monospace; font-size: 9px; color: var(--muted); max-width: 400px; text-align: center; opacity: 0.6;">
+        [INFO] USER_SUBMISSION_PROTO_G4 // [SUCCESS] SEED_ESTABLISHED // [WAIT] VALIDATION_BY_PRIMARY_NODEO
+    </div>
+</div>
+
+<style>
+@keyframes pulseGlow {
+    from { opacity: 0.5; filter: blur(0px); }
+    to { opacity: 1; filter: blur(2px); }
+}
+
+.signup-card:hover {
+    border-color: rgba(237, 61, 145, 0.2);
+    box-shadow: 0 50px 180px rgba(0, 0, 0, 0.6);
+}
+
+.form-control:focus {
+    border-color: var(--accent2) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    box-shadow: 0 0 30px rgba(14, 165, 233, 0.15) !important;
+}
+
+body {
+    overflow-x: hidden;
+}
+</style>
+{% endblock %}

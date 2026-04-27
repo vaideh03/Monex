@@ -1,0 +1,380 @@
+[
+    {
+        "timestamp": "2026-04-21 20:23:16",
+        "analyst": "ID-75345",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-21 20:22:48",
+        "analyst": "ID-75345",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-75345.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-20 01:33:56",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-20 01:22:56",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-20 01:08:16",
+        "analyst": "ID-3003",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-20 01:08:02",
+        "analyst": "ID-3003",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-3003.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-20 00:55:07",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-20 00:15:52",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 13:38:22",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 13:36:57",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 12:08:38",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 09:25:14",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 09:24:45",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 09:09:00",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 09:07:10",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 09:07:05",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 09:01:34",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 08:58:24",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-18 08:58:16",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-08 20:56:14",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-08 20:51:50",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-08 20:50:03",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "INGESTION_SUCCESS: Telemetry file Report_03_Feb_26_025735_CDCC.xlsx scanned and saved.",
+        "target": "Report_03_Feb_26_025735_CDCC.xlsx"
+    },
+    {
+        "timestamp": "2026-04-08 20:49:08",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 02:10:10",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "CASE_STATUS_TRANSITION: Report_03_Feb_26_025735_CDCC.xlsx moved to INVESTIGATING.",
+        "target": "Report_03_Feb_26_025735_CDCC.xlsx"
+    },
+    {
+        "timestamp": "2026-04-07 02:04:53",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:55:01",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:52:24",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "CASE_STATUS_TRANSITION: Report_03_Feb_26_025735_CDCC.xlsx moved to RESOLVED.",
+        "target": "Report_03_Feb_26_025735_CDCC.xlsx"
+    },
+    {
+        "timestamp": "2026-04-07 01:49:55",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:33:35",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:29:42",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:27:54",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "CASE_STATUS_TRANSITION: Report_03_Feb_26_025735_CDCC.xlsx moved to INVESTIGATING.",
+        "target": "Report_03_Feb_26_025735_CDCC.xlsx"
+    },
+    {
+        "timestamp": "2026-04-07 01:27:53",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "CASE_STATUS_TRANSITION: Report_03_Feb_26_025735_CDCC.xlsx moved to RESOLVED.",
+        "target": "Report_03_Feb_26_025735_CDCC.xlsx"
+    },
+    {
+        "timestamp": "2026-04-07 01:27:51",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "CASE_STATUS_TRANSITION: Report_03_Feb_26_025735_CDCC.xlsx moved to INVESTIGATING.",
+        "target": "Report_03_Feb_26_025735_CDCC.xlsx"
+    },
+    {
+        "timestamp": "2026-04-07 01:27:50",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "CASE_STATUS_TRANSITION: Report_03_Feb_26_025735_CDCC.xlsx moved to RESOLVED.",
+        "target": "Report_03_Feb_26_025735_CDCC.xlsx"
+    },
+    {
+        "timestamp": "2026-04-07 01:27:03",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:19:22",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "CASE_STATUS_TRANSITION: Report_03_Feb_26_025735_CDCC.xlsx moved to INVESTIGATING.",
+        "target": "Report_03_Feb_26_025735_CDCC.xlsx"
+    },
+    {
+        "timestamp": "2026-04-07 01:19:19",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "CASE_STATUS_TRANSITION: Report_03_Feb_26_025735_CDCC.xlsx moved to RESOLVED.",
+        "target": "Report_03_Feb_26_025735_CDCC.xlsx"
+    },
+    {
+        "timestamp": "2026-04-07 01:19:14",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "CASE_STATUS_TRANSITION: Report_03_Feb_26_025735_CDCC.xlsx moved to INVESTIGATING.",
+        "target": "Report_03_Feb_26_025735_CDCC.xlsx"
+    },
+    {
+        "timestamp": "2026-04-07 01:19:01",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:15:38",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:15:34",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:15:25",
+        "analyst": "SYSTEM",
+        "action_type": "ACCESS",
+        "details": "MFA_FAILURE: Invalid token attempt for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:02:30",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 01:02:18",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 00:51:15",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-07 00:51:06",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-06 22:04:10",
+        "analyst": "ID-1002",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-06 22:03:26",
+        "analyst": "ID-1002",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1002.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-06 21:35:25",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-06 21:35:22",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-06 21:22:36",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-06 21:10:23",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-06 21:09:11",
+        "analyst": "ID-1",
+        "action_type": "OPERATIONAL",
+        "details": "REPORTS: Executive Exposure Summary generated.",
+        "target": "N/A"
+    },
+    {
+        "timestamp": "2026-04-06 21:09:06",
+        "analyst": "ID-1",
+        "action_type": "ACCESS",
+        "details": "MFA_SUCCESS: Session established for ID-1.",
+        "target": "N/A"
+    }
+]

@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block topbar_extras %}
+<input class="topbar-search" type="text" id="globalSearch" placeholder="SEARCH_SYSTEM_REGISTRY" oninput="filterTable(this.value)">
+{% if session.access_level not in ['L1'] %}
+<button class="btn btn-primary btn-sm" style="margin-left:14px; font-weight:700; background:var(--accent); border:none;" onclick="openPanel('uploadPanel')">INGEST_REPORT</button>
+
+<!-- Upload Panel -->
+<div class="panel-overlay" id="uploadPanel-overlay" onclick="closePanel('uploadPanel')"></div>
+<div class="panel" id="uploadPanel">
+  <div class="panel-header">
+    <h3>SECURE_DATA_INGESTION</h3>
+    <span class="panel-close" onclick="closePanel('uploadPanel')">×</span>
+  </div>
+  <div class="panel-body">
+    <form method="POST" action="/upload" enctype="multipart/form-data" id="uploadForm">
+       <label style="font-size:11px; letter-spacing:1px; color:var(--muted); margin-bottom:12px; display:block;">SELECT_LOG_SOURCE</label>
+       <div style="border:1px dashed var(--accent); padding:32px 16px; text-align:center; border-radius:4px; background:var(--surface-accent); margin-bottom:12px;">
+          <input type="file" name="file" accept=".csv, .xlsx, .xls" required style="font-size:12px; color:var(--text); width:100%; cursor:pointer;" />
+       </div>
+       <p style="font-size:11px; opacity:0.6; line-height:1.4;">Automated heuristic scanning active: Extension Spoofing & DDE-Injection detection enabled.</p>
+    </form>
+  </div>
+  <div class="panel-footer">
+    <button class="btn btn-primary" style="width:100%;" onclick="document.getElementById('uploadForm').submit()">RUN_VALIDATION_SCAN</button>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Area 1: High Density Actionable Registry (TOP PRIORITY) -->
+<div class="dash-row bot" style="grid-template-columns: 1fr; margin-bottom: 32px;">
+  <div class="card-flat" style="padding:0; overflow:hidden; border: 1px solid var(--border-subtle);">
+    <div style="padding:22px 24px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); background:rgba(0,0,0,0.1);">
+        <div>
+            <h3 style="margin:0 0 4px 0; font-size:16px; font-family:'Outfit'; color:var(--text-bright);">SYSTEM_REGISTRY // LOGGED_INCIDENTS</h3>
+            <p style="font-size:11px; color:var(--muted); margin:0;">Immediate Forensic Actions Required</p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:center;">
+            <select style="background:var(--surface-accent); border:1px solid var(--border-subtle); color:var(--text); font-size:11px; padding:6px 12px; border-radius:6px; cursor:pointer;" onchange="window.location.href='/?period={{ period }}&severity=' + this.value">
+              <option value="">FILT_SEVERITY_ALL</option>
+              <option value="CRITICAL" {% if sev_filter == 'CRITICAL' %}selected{% endif %}>CRITICAL</option>
+              <option value="HIGH" {% if sev_filter == 'HIGH' %}selected{% endif %}>HIGH</option>
+            </select>
+            <div style="font-size:10px; color:var(--muted); font-family:monospace; opacity:0.5;">STRATEGIC_VIEW: ACTIVE</div>
+        </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:left;">
+        <thead style="background:var(--surface-accent); color:var(--muted); text-transform:uppercase; font-size:10px; letter-spacing:1.5px;">
+          <tr>
+            <th style="padding:16px 24px;">INCIDENT_OPERATIONAL_TITLE</th>
+            <th style="padding:16px 24px;">DETECTORS</th>
+            <th style="padding:16px 24px;">RISK_SOC</th>
+            <th style="padding:16px 24px;">MITRE_ID</th>
+            <th style="padding:16px 24px;">INFERENCE</th>
+            <th style="padding:16px 24px;">STATUS</th>
+            <th style="padding:16px 24px; text-align:right;">ACTION_MATRIX</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inc in incidents %}
+          <tr class="inc-list-item" style="border-bottom:1px solid var(--border-subtle); background:var(--surface2); transition: background 0.2s;">
+            <td style="padding:16px 24px; vertical-align:middle;">
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                    <a href="/incident/{{ inc.incident_id }}" style="color:var(--text-bright); text-decoration:none; font-family:'Outfit'; font-weight:800; font-size:14px; white-space:nowrap;">{{ inc.display_name }}</a>
+                    <span style="font-size:9px; color:var(--muted); font-family:monospace; opacity:0.6;">SRC: {{ inc.incident_id[:16] }}...</span>
+                </div>
+            </td>
+            <td style="padding:16px 24px; vertical-align:middle;">
+              <span style="color:var(--text-bright); font-weight:700;">{{ inc.detections | length }}</span>
+              <span style="font-size:9px; color:var(--muted); margin-left:4px;">HITS</span>
+            </td>
+            <td style="padding:16px 24px; vertical-align:middle;">
+              <span style="color:{% if inc.risk.score>=70 %}var(--critical){% elif inc.risk.score>=40 %}var(--high){% else %}var(--low){% endif %}; font-weight:800; font-size:14px;">{{ inc.risk.score }}</span>
+              <span style="font-size:9px; color:var(--muted); margin-left:6px; font-weight:700;">{{ inc.risk.label }}</span>
+            </td>
+            <td style="padding:16px 24px; vertical-align:middle;">
+               {% if inc.techniques %}<span style="color:var(--accent); font-weight:800; font-size:10px;">{{ inc.techniques[0].technique_id }}</span>{% else %}—{% endif %}
+            </td>
+            <td style="padding:16px 24px; vertical-align:middle; color:var(--text); font-size:11px; max-width:240px;">
+               <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="{{ inc.root_causes[0].cause if inc.root_causes }}">
+                {{ inc.root_causes[0].cause if inc.root_causes else "INFERENCE_PENDING" }}
+               </div>
+            </td>
+            <td style="padding:16px 24px; vertical-align:middle;">
+                {% if session.access_level != 'L1' %}
+                <form action="/incident/status/{{ inc.incident_id }}" method="POST" style="margin:0;">
+                    <select name="status" onchange="this.form.submit()" style="
+                        font-size:9px; padding:4px 8px; border-radius:4px; font-weight:800; border:1px solid var(--border-subtle); cursor:pointer;
+                        {% if inc.status == 'NEW' %} background: var(--critical); color: #fff;
+                        {% elif inc.status == 'INVESTIGATING' %} background: var(--high); color: #000;
+                        {% else %} background: var(--low); color: #fff; {% endif %}">
+                        <option value="NEW" {% if inc.status == 'NEW' %}selected{% endif %}>NEW</option>
+                        <option value="INVESTIGATING" {% if inc.status == 'INVESTIGATING' %}selected{% endif %}>INVESTIGATING</option>
+                        <option value="RESOLVED" {% if inc.status == 'RESOLVED' %}selected{% endif %}>RESOLVED</option>
+                    </select>
+                </form>
+                {% else %}
+                <span style="font-size:9px; padding:4px 10px; border-radius:4px; font-weight:800; border:1px solid var(--border-subtle);
+                    {% if inc.status == 'NEW' %} background: var(--critical); color: #fff;
+                    {% elif inc.status == 'INVESTIGATING' %} background: var(--high); color: #000;
+                    {% else %} background: var(--low); color: #fff; {% endif %}">
+                    {{ inc.status }}
+                </span>
+                {% endif %}
+            </td>
+            <td style="padding:16px 24px; vertical-align:middle; text-align:right;">
+                <a class="btn-tactical" href="/incident/{{ inc.incident_id }}" style="text-decoration:none; display:inline-block; padding:8px 16px; background:var(--accent); color:#fff; font-weight:800; border-radius:6px; font-size:10px;">ANALYSIS_GOTO</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOP SECTION: Intelligence Cards -->
+<div class="dash-row" style="grid-template-columns: 1fr 1fr 1.2fr; margin-bottom: 32px;">
+  <!-- Card 1: Rules -->
+  <div class="card-flat" style="padding-bottom: 20px;">
+    <div style="display:flex; flex-direction:column; align-items:center; margin-bottom:20px; text-align:center;">
+        <h3 style="margin:0;">🏆 Top Detection Rules</h3>
+        <span style="font-size:10px; color:var(--muted); letter-spacing:1px; margin-top:4px;">CRITICAL_ONLY</span>
+    </div>
+    <div class="summary-list">
+      {% set max_fires = stats.top_rules.values()|max if stats.top_rules else 1 %}
+      {% for rule, count in stats.top_rules.items() %}
+      <div style="margin-bottom: 16px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
+           <span style="color:var(--text-bright); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;">{{ rule }}</span>
+           <span style="color:var(--accent); font-weight:700;">{{ count }}</span>
+        </div>
+        <div style="height:4px; background:var(--surface-accent); border-radius:2px; overflow:hidden;">
+           <div style="height:100%; background:var(--accent); width:{{ (count / max_fires * 100)|int }}%; border-radius:2px;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Card 2: Categories -->
+  <div class="card-flat">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; border:none; padding:0;">📡 Category Exposure</h3>
+      <select onchange="updateDashboardChart('category', this.value)" class="chart-period-picker">
+        <option value="1h">1H</option><option value="24h">24H</option><option value="7d">7D</option><option value="30d">30D</option><option value="90d">90D</option><option value="all" selected>ALL</option>
+      </select>
+    </div>
+    <div style="height: 180px; position:relative; display:flex; justify-content:center; align-items:center;">
+       <canvas id="categoryDoughnut"></canvas>
+       <div style="position:absolute; text-align:center; pointer-events:none;">
+           <div style="font-size:24px; font-weight:800; color:var(--text-bright); font-family:'Outfit';">{{ stats.total_detections }}</div>
+           <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;">Hits</div>
+       </div>
+    </div>
+  </div>
+
+  <!-- Card 3: Asset Risk -->
+  <div class="card-flat">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; border:none; padding:0;">🛡️ Asset Vulnerability</h3>
+      <select onchange="updateDashboardChart('asset', this.value)" class="chart-period-picker">
+        <option value="1h">1H</option><option value="24h">24H</option><option value="7d">7D</option><option value="30d">30D</option><option value="90d">90D</option><option value="all" selected>ALL</option>
+      </select>
+    </div>
+    <div style="height: 180px; position:relative;">
+       <canvas id="assetPolarChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- MIDDLE SECTION: Hero Feature (70/30 Split) -->
+<div class="dash-row" style="grid-template-columns: 2.2fr 1fr; gap:32px; margin-bottom:32px;">
+  <div class="card-flat" style="padding: 32px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+        <div>
+            <h3 style="margin:0; font-size:18px; color:var(--text-bright); font-family:'Outfit';">Temporal Event Analysis</h3>
+            <p style="font-size:12px; color:var(--muted); margin-top:4px;">Log volatility aggregation &mdash; <span id="heroLabel" style="color:var(--accent2); font-weight:700;">{{ period_label }}</span></p>
+        </div>
+        <div style="display:flex; gap:16px; align-items:center;">
+            <div style="display:flex; gap:12px; font-size:11px; color:var(--muted);">
+               <span style="color:var(--text-bright);">Volume</span>
+               <span>Anomalies</span>
+            </div>
+            <select onchange="updateDashboardChart('hero', this.value, this.options[this.selectedIndex].text)" class="chart-period-picker">
+              <option value="1h">1H</option><option value="24h">24H</option><option value="7d">7D</option><option value="30d">30D</option><option value="90d">90D</option><option value="all" selected>ALL</option>
+            </select>
+        </div>
+    </div>
+    <div style="height: 280px; position:relative;">
+        <canvas id="heroAreaChart"></canvas>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:24px;">
+    <div class="card-flat" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <div class="stat-lbl-h">TOTAL_THREATS</div>
+            <div class="stat-val-h" style="font-size:38px; margin-top:4px;">{{ stats.total_detections }}</div>
+          </div>
+          <div class="trend-pill up">+12.4%</div>
+       </div>
+    </div>
+    <div class="card-flat" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <div class="stat-lbl-h">EVENT_VELOCITY</div>
+            <div class="stat-val-h" style="font-size:38px; margin-top:4px; color:var(--accent2);">{{ stats.total_events }}</div>
+          </div>
+          <div class="trend-pill up">+2.1%</div>
+       </div>
+    </div>
+    <div class="card-flat" style="flex:1; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(135deg, rgba(237,61,145,0.1), transparent);">
+       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <div class="stat-lbl-h">RISK_AGGREGATE</div>
+            <div class="stat-val-h" style="font-size:38px; margin-top:4px; color:var(--critical);">{{ stats.avg_risk_score }}</div>
+          </div>
+          <div class="trend-pill down" style="background:rgba(239,68,68,0.1); color:var(--critical); border-color:rgba(239,68,68,0.2);">-5.2%</div>
+       </div>
+    </div>
+  </div>
+</div>
+
+<div class="dash-row" style="grid-template-columns: 1fr; margin-top: 8px;">
+  <div class="card-flat" style="padding: 20px; display:flex; flex-direction:column;">
+    <h3 style="margin:0; font-size:12px; letter-spacing:1px; margin-bottom:16px; opacity:0.6;">THREAT_ACTIVITY_LOG</h3>
+    <div style="display:flex; gap:16px; overflow-x:auto; padding-bottom:10px;">
+       {% for p in pulse %}
+       <div style="flex:0 0 200px; background:var(--surface-accent); padding:16px; border-radius:12px; border:1px solid var(--border-subtle);">
+          <div style="font-size:9px; color:var(--muted); font-family:monospace; margin-bottom:8px;">{{ p.time.strftime('%H:%M:%S') if p.time else '--:--:--' }}</div>
+          <div style="font-size:11px; color:var(--text-bright); font-weight:700; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ p.rule }}</div>
+          <span style="font-size:9px; color:{% if p.severity=='CRITICAL' %}var(--critical){% elif p.severity=='HIGH' %}var(--high){% else %}var(--accent){% endif %}; font-weight:800;">{{ p.severity }}</span>
+       </div>
+       {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- END OF CONTENT -->
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Filter list instead of table
+function filterTable(q) {
+  const items = document.querySelectorAll('.inc-list-item');
+  const lower = q.toLowerCase();
+  let visible = 0;
+  items.forEach(r => {
+    const match = r.dataset.search.toLowerCase().includes(lower);
+    r.style.display = match ? 'flex' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+}
+
+function openAssistant(mode) {
+    alert("Opening AI assistant module: " + mode);
+}
+
+// ── Glow Chart Configuration ──
+Chart.defaults.color = '#64748b';
+Chart.defaults.font.family = 'Inter';
+
+{% if all_incidents %}
+// ── Monex Style Charts ──
+
+window.dashboardCharts = {};
+
+// Doughnut Chart (Categories)
+const catData = {{ stats.category_dist | tojson }};
+window.dashboardCharts.category = new Chart(document.getElementById('categoryDoughnut'), {
+  type: 'doughnut',
+  data: { 
+    labels: Object.keys(catData), 
+    datasets: [{ 
+        data: Object.values(catData),
+        backgroundColor: ['#ed3d91', '#0ea5e9', '#22c55e', '#f59e0b', '#636e72'], 
+        borderWidth: 0, hoverOffset: 10
+    }] 
+  },
+  options: { cutout: '80%', plugins: { legend: { display: false } } }
+});
+
+// Polar Area (Assets)
+const assetData = {{ stats.device_dist | tojson }};
+window.dashboardCharts.asset = new Chart(document.getElementById('assetPolarChart'), {
+  type: 'polarArea',
+  data: {
+    labels: Object.keys(assetData),
+    datasets: [{
+      data: Object.values(assetData),
+      backgroundColor: ['rgba(237,61,145,0.5)', 'rgba(14,165,233,0.5)', 'rgba(34,197,94,0.5)', 'rgba(245,158,11,0.5)'],
+      borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)'
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { display: false } } } }
+});
+
+// Main Hero Chart (Area)
+const heroCtx = document.getElementById('heroAreaChart').getContext('2d');
+const tlData = {{ stats.monthly_trend | tojson }};
+const labels = Object.keys(tlData).length ? Object.keys(tlData) : ["Jan", "Feb", "Mar", "Apr", "May"];
+const dataBlue = Object.keys(tlData).length ? Object.values(tlData) : [140, 220, 160, 480, 210];
+
+const blueGrad = heroCtx.createLinearGradient(0, 0, 0, 300);
+blueGrad.addColorStop(0, 'rgba(14,165,233,0.3)');
+blueGrad.addColorStop(1, 'rgba(14,165,233,0)');
+
+window.dashboardCharts.hero = new Chart(heroCtx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Events', data: dataBlue, borderColor: '#0ea5e9', backgroundColor: blueGrad,
+            borderWidth: 3, tension: 0.4, fill: true, pointRadius: 0, pointHoverRadius: 6
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true } }
+    }
+});
+
+// ── Generic Async Updater ──
+async function updateDashboardChart(chartKey, period, labelText) {
+    try {
+        const res = await fetch(`/api/stats?period=${period}`);
+        const stats = await res.json();
+        const chart = window.dashboardCharts[chartKey];
+        if (!chart) return;
+        
+        if (chartKey === 'category') {
+            document.querySelector('#categoryDoughnut + div > div').innerText = stats.total_detections || 0;
+            chart.data.labels = Object.keys(stats.category_dist);
+            chart.data.datasets[0].data = Object.values(stats.category_dist);
+        } else if (chartKey === 'asset') {
+            chart.data.labels = Object.keys(stats.device_dist);
+            chart.data.datasets[0].data = Object.values(stats.device_dist);
+        } else if (chartKey === 'hero') {
+            if (labelText) document.getElementById('heroLabel').innerText = 'Last ' + labelText;
+            const labs = Object.keys(stats.monthly_trend);
+            chart.data.labels = labs.length ? labs : ["Jan", "Feb", "Mar"];
+            chart.data.datasets[0].data = labs.length ? Object.values(stats.monthly_trend) : [0,0,0];
+        }
+        chart.update();
+    } catch (e) { console.error('Failed to update chart:', e); }
+}
+
+{% endif %}
+</script>
+{% endblock %}

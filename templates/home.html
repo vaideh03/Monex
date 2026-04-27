@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %} | Secure the Industrial Void{% endblock %}
+
+{% block topbar_extras %}
+{% if not session.user %}
+<a href="{{ url_for('login') }}" class="btn btn-sm" style="margin-left:14px; background:transparent; border:1px solid var(--accent); color:var(--accent);">LOGIN_ACCESS</a>
+<a href="{{ url_for('signup') }}" class="btn btn-primary btn-sm" style="margin-left:10px;">REQUEST_CLEARANCE</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Tactical HUD Layer (Non-interactive visual depth) -->
+<div class="hud-overlay" style="position: fixed; inset: 0; pointer-events: none; z-index: 1;">
+    <!-- Top-Left Monitoring -->
+    <div style="position: absolute; top: 40px; left: 40px; text-align: left; opacity: 0.3;">
+        <div style="font-family: 'Space Grotesk', monospace; font-size: 10px; color: var(--accent); letter-spacing: 2px;">SYS_COORD: {{ range(100, 999)|random }}.X.{{ range(10, 99)|random }}</div>
+        <div style="height: 2px; width: 30px; background: var(--accent); margin: 8px 0;"></div>
+        <div style="font-size: 9px; line-height: 1.6; font-family: monospace;">
+            LAT: 40.7128N<br>
+            LON: 74.0060W<br>
+            NET_LOAD: {{ range(1, 15)|random }}%
+        </div>
+    </div>
+
+    <!-- Top-Right Monitoring -->
+    <div style="position: absolute; top: 40px; right: 40px; text-align: right; opacity: 0.3;">
+        <div style="font-family: 'Space Grotesk', monospace; font-size: 10px; color: var(--accent2); letter-spacing: 1px;">CLEARANCE: LEVEL_3</div>
+        <div style="height: 2px; width: 30px; background: var(--accent2); margin: 8px 0 0 auto;"></div>
+        <div style="font-size: 9px; line-height: 1.6; font-family: monospace;">
+            AUTH: PRISM_G5<br>
+            NODE: {{ range(1000, 9999)|random }}<br>
+            SIG: SHA3-512
+        </div>
+    </div>
+</div>
+
+<div style="min-height: 85vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 40px 0; position: relative; z-index: 2;">
+    
+    <!-- Hero Section -->
+    <div style="max-width: 1000px; margin-bottom: 80px;">
+        <div style="display:inline-block; padding: 6px 16px; background: rgba(237,61,145,0.08); border: 1px solid rgba(237,61,145,0.15); border-radius: 4px; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 3px; margin-bottom: 32px; text-transform: uppercase; font-family: 'Space Grotesk', sans-serif;">
+            Sentinel_SOC // Industrial Intelligence
+        </div>
+        
+        <h1 style="font-size: 84px; line-height: 1; margin-bottom: 28px; font-family: 'Outfit', sans-serif; font-weight: 800; background: linear-gradient(135deg, var(--text-bright) 20%, var(--accent2) 80%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -2px;">
+            Secure the Industrial Void.
+        </h1>
+        
+        <p style="font-size: 20px; color: var(--text); line-height: 1.6; max-width: 680px; margin: 0 auto 48px; font-weight: 400;">
+            Next-generation Operational Technology incident analysis. 
+            Tactical threat intelligence mapped to the machine-speed of industrial assets.
+        </p>
+        
+        <div style="display:flex; gap:20px; justify-content:center;">
+            <a href="{{ url_for('index') }}" class="btn btn-primary" style="padding: 18px 40px; font-size: 16px; border-radius: 12px; font-weight: 800; letter-spacing: 1px;">ANALYZE_THREATS</a>
+            <a href="{{ url_for('signup') }}" class="btn" style="padding: 18px 40px; font-size: 16px; border-radius: 12px; background: var(--surface-accent); font-weight: 600;">VIEW_CLEARANCE</a>
+        </div>
+    </div>
+
+    <!-- Feature Grid Improved -->
+    <div class="dash-row" style="grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 1200px; gap: 32px;">
+        <div class="card-flat feature-card" style="text-align: left; background: var(--surface); backdrop-filter: blur(20px); border-radius: 32px; padding: 40px; border: 1px solid var(--border-subtle); box-shadow: 0 10px 40px var(--shadow), 0 0 0 1px var(--border-subtle);">
+            <div style="font-size: 40px; margin-bottom: 24px;">📡</div>
+            <h3 style="margin-bottom: 14px; font-size: 18px; color: var(--text-bright); font-family: 'Outfit', sans-serif; font-weight: 700;">Real-time Telemetry</h3>
+            <p style="font-size: 14px; color: var(--muted); line-height: 1.6;">
+                Stream-based ingestion of sensor data from distributed industrial assets with zero-latency normalization.
+            </p>
+        </div>
+        
+        <div class="card-flat feature-card" style="text-align: left; background: var(--surface); backdrop-filter: blur(20px); border-radius: 32px; padding: 40px; border: 1px solid var(--border-subtle); box-shadow: 0 10px 40px var(--shadow), 0 0 0 1px var(--border-subtle);">
+            <div style="font-size: 40px; margin-bottom: 24px;">🛡️</div>
+            <h3 style="margin-bottom: 14px; font-size: 18px; color: var(--text-bright); font-family: 'Outfit', sans-serif; font-weight: 700;">Tactical Intel</h3>
+            <p style="font-size: 14px; color: var(--muted); line-height: 1.6;">
+                Advanced detection logic mapped to MITRE ATT&CK for ICS, providing actionable intelligence on lateral movement.
+            </p>
+        </div>
+        
+        <div class="card-flat feature-card" style="text-align: center; background: var(--surface); backdrop-filter: blur(20px); border-radius: 32px; padding: 40px; border: 1px solid var(--border-subtle); box-shadow: 0 10px 40px var(--shadow), 0 0 0 1px var(--border-subtle);">
+            <div style="font-size: 40px; margin-bottom: 24px;">🕸️</div>
+            <h3 style="margin-bottom: 14px; font-size: 18px; color: var(--text-bright); font-family: 'Outfit', sans-serif; font-weight: 700;">Network Mapping</h3>
+            <p style="font-size: 14px; color: var(--muted); line-height: 1.6;">
+                Dynamic visualization of industrial communication paths, highlighting anomalous flows and protocol violations.
+            </p>
+        </div>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <div style="margin-top: 100px; opacity: 0.4; font-size: 10px; font-family: monospace; letter-spacing: 3px; font-weight: 600; text-transform: uppercase;">
+        SYS_STATUS: ACTIVE // COMMS: ENC // NODE: {{ range(100, 999)|random }}
+    </div>
+</div>
+
+<style>
+.feature-card {
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.feature-card:hover {
+    transform: translateY(-8px);
+    background: var(--surface-solid) !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 30px 60px var(--shadow), 0 0 0 1px var(--accent) !important;
+}
+
+/* Background Animation */
+body::after {
+    content: '';
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 70vw;
+    height: 70vw;
+    background: radial-gradient(circle, rgba(237,61,145,0.04) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Scan line */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: rgba(0, 240, 255, 0.03);
+    animation: scanLine 10s linear infinite;
+    pointer-events: none;
+    z-index: 10;
+}
+
+@keyframes scanLine {
+    from { transform: translateY(0); opacity: 0; }
+    5% { opacity: 1; }
+    95% { opacity: 1; }
+    to { transform: translateY(100vh); opacity: 0; }
+}
+</style>
+{% endblock %}

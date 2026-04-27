@@ -1,0 +1,12 @@
+{
+  "html.validate.scripts": false,
+  "html.validate.styles": false,
+  "emmet.includeLanguages": {
+    "jinja-html": "html"
+  },
+  "files.associations": {
+    "*.html": "jinja-html"
+  },
+  "css.validate": false,
+  "javascript.validate.enable": false
+}

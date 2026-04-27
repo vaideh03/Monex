@@ -1,0 +1,47 @@
+{
+    "WORKSTATION": {
+        "id": "WORKSTATION",
+        "name": "WORKSTATION",
+        "type": "UNKNOWN",
+        "status": "AT_RISK",
+        "importance": "MEDIUM",
+        "first_seen": "2026-01-31 15:31:50",
+        "risk_score": 50
+    },
+    "SERVER": {
+        "id": "SERVER",
+        "name": "SERVER",
+        "type": "UNKNOWN",
+        "status": "AT_RISK",
+        "importance": "MEDIUM",
+        "first_seen": "2026-01-12 13:55:26",
+        "risk_score": 50
+    },
+    "PLC": {
+        "id": "PLC",
+        "name": "PLC",
+        "type": "UNKNOWN",
+        "status": "AT_RISK",
+        "importance": "MEDIUM",
+        "first_seen": "2026-04-04 00:10:00",
+        "risk_score": 25
+    },
+    "SCADA": {
+        "id": "SCADA",
+        "name": "SCADA",
+        "type": "UNKNOWN",
+        "status": "AT_RISK",
+        "importance": "MEDIUM",
+        "first_seen": "2026-04-04 00:11:00",
+        "risk_score": 25
+    },
+    "HMI": {
+        "id": "HMI",
+        "name": "HMI",
+        "type": "UNKNOWN",
+        "status": "AT_RISK",
+        "importance": "MEDIUM",
+        "first_seen": "2026-04-04 00:12:00",
+        "risk_score": 25
+    }
+}

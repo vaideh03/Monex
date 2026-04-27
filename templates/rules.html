@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% block page_title %}Security intelligence registry{% endblock %}
+{% block content %}
+
+{% if session.access_level == 'L3' %}
+<!-- Create Rule slide-in panel -->
+<div class="panel-overlay" id="createPanel-overlay" onclick="closePanel('createPanel')"></div>
+<div class="panel" id="createPanel">
+  <div class="panel-header">
+    <h3>🛡 Create New Detection Rule</h3>
+    <span class="panel-close" onclick="closePanel('createPanel')">×</span>
+  </div>
+  <div class="panel-body">
+    <form method="POST" action="/rules/create" id="createForm">
+
+      <div class="form-group">
+        <label>Rule Name *</label>
+        <input class="form-control" name="name" required placeholder="e.g. Unauthorized RTU Write" />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <input class="form-control" name="description" placeholder="Short description of what this rule detects" />
+      </div>
+
+      <div class="form-group">
+        <label>Severity *</label>
+        <select class="form-control" name="severity" required>
+          <option value="CRITICAL">CRITICAL</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM" selected>MEDIUM</option>
+          <option value="LOW">LOW</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Root Cause</label>
+        <input class="form-control" name="root_cause" placeholder="e.g. Inadequate access control on OT network" />
+      </div>
+
+      <div style="background:var(--surface-accent); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+        <div style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:12px; font-weight:600;">Conditions</div>
+
+        <div class="form-group">
+          <label>Action</label>
+          <select class="form-control" name="cond_action">
+            <option value="">— Any —</option>
+            <option value="WRITE">WRITE</option>
+            <option value="READ">READ</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Device Role</label>
+          <select class="form-control" name="cond_device">
+            <option value="">— Any —</option>
+            <option value="PLC">PLC</option>
+            <option value="SCADA">SCADA</option>
+            <option value="HMI">HMI</option>
+            <option value="RTU">RTU</option>
+            <option value="SERVER">SERVER</option>
+            <option value="WORKSTATION">WORKSTATION</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Repeat Threshold <span style="color:var(--muted);font-weight:400;">(min writes from same IP)</span></label>
+          <input class="form-control" name="cond_threshold" type="number" min="1" placeholder="e.g. 3 (leave blank to skip)" />
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" name="cond_unauth" id="cond_unauth" value="1" />
+          <label for="cond_unauth" style="font-size:12px;">Only trigger for unauthorized source IPs</label>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" name="cond_offhours" id="cond_offhours" value="1" />
+          <label for="cond_offhours" style="font-size:12px;">Only trigger during off-hours (before 07:00 or after 19:00)</label>
+        </div>
+      </div>
+
+      <!-- Live preview -->
+      <div style="background:var(--surface-flat);border-radius:6px;padding:12px;font-size:11px;font-family:monospace;color:var(--muted);line-height:1.8;" id="rulePreview">
+        Fill in the form to preview the rule YAML…
+      </div>
+    </form>
+  </div>
+  <div class="panel-footer">
+    <button class="btn btn-primary" onclick="document.getElementById('createForm').submit()">✅ Create</button>
+    <button class="btn" style="background:var(--surface-accent);" onclick="closePanel('createPanel')">Cancel</button>
+  </div>
+</div>
+{% endif %}
+
+<!-- Page header -->
+<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:48px; border-bottom:1px solid var(--border-subtle); padding-bottom:32px; text-align:center;">
+  <div style="display:flex; align-items:center; gap:16px; margin-bottom:24px;">
+      <div style="width:4px; height:24px; background:var(--accent); border-radius:2px;"></div>
+      <h1 style="font-size:24px; font-weight:800; font-family:'Outfit'; letter-spacing:-0.5px;">THREAT_DETECTION_REGISTRY</h1>
+  </div>
+  {% if session.access_level == 'L3' %}
+  <button class="btn btn-primary" style="font-weight:700; padding:10px 32px; border-radius:12px; font-size:12px;" onclick="openPanel('createPanel')">＋ INGEST_NEW_RULE</button>
+  {% endif %}
+</div>
+
+<div class="top-stats-row" style="justify-content: center; gap:64px; padding: 0 0 40px 0; margin-bottom:48px; border-bottom:1px solid var(--border-subtle);">
+  <div class="stat-inline">
+    <div class="stat-val-h" style="font-size:38px; color:var(--critical);">{{ rules | selectattr('severity', 'equalto', 'CRITICAL') | list | length }}</div>
+    <div class="stat-lbl-h">CRITICAL_VECTORS</div>
+  </div>
+  <div class="stat-inline">
+    <div class="stat-val-h" style="font-size:38px; color:var(--high);">{{ rules | selectattr('severity', 'equalto', 'HIGH') | list | length }}</div>
+    <div class="stat-lbl-h">HIGH_PRIORITY</div>
+  </div>
+  <div class="stat-inline">
+    <div class="stat-val-h" style="font-size:38px; color:var(--low);">{{ rules | selectattr('status', 'equalto', 'enabled') | list | length }}</div>
+    <div class="stat-lbl-h">ACTIVE_DEPLOYMENTS</div>
+  </div>
+  <div class="stat-inline">
+    <div class="stat-val-h" style="font-size:38px;">{{ rules | length }}</div>
+    <div class="stat-lbl-h">TOTAL_REGISTRY_SIZE</div>
+  </div>
+</div>
+
+<div class="dash-row" style="grid-template-columns: 2.2fr 1fr; gap:32px;">
+    <!-- Rule Registry -->
+    <div class="card-flat" style="padding:0; overflow:hidden;">
+      <div style="padding:24px 32px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); background:rgba(0,0,0,0.1);">
+        <h3 style="margin:0; font-size:16px; color:var(--text-bright); font-family:'Outfit';">Security Intelligence Registry</h3>
+        <input type="text" placeholder="FILTER_SYSTEM_OBJECTS..." oninput="filterRules(this.value)" style="width:240px; background:var(--input-bg); border:1px solid var(--border-subtle); padding:10px 18px; border-radius:20px; color:var(--text-bright); font-size:12px; outline:none; font-family:monospace;">
+      </div>
+      
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
+          <thead style="background:rgba(255,255,255,0.02); color:var(--muted); text-transform:uppercase; font-size:9px; letter-spacing:2px;">
+            <tr>
+              <th style="padding:12px 32px; border-bottom:1px solid var(--border-subtle);">RULE_IDENTIFIER</th>
+              <th style="padding:12px 32px; border-bottom:1px solid var(--border-subtle);">THREAT_LEVEL</th>
+              <th style="padding:12px 32px; border-bottom:1px solid var(--border-subtle);">EXECUTION_LOGIC</th>
+              <th style="padding:12px 32px; border-bottom:1px solid var(--border-subtle);">STATUS</th>
+              <th style="padding:12px 32px; border-bottom:1px solid var(--border-subtle); text-align:right;">CONTROLS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rule in rules %}
+            <tr class="rule-row" data-search="{{ rule.id }} {{ rule.name }} {{ rule.severity }}" style="border-bottom:1px solid var(--border-subtle); transition: background 0.2s;">
+              <td style="padding:16px 32px;">
+                 <div style="font-weight:700; color:var(--text-bright); font-size:13px; margin-bottom:2px;">{{ rule.name }}</div>
+                 <div style="font-family:monospace; font-size:10px; color:var(--muted); opacity:0.6;">OBJ_UID: {{ rule.id }}</div>
+              </td>
+              <td style="padding:16px 32px;">
+                 <span class="badge badge-{{ rule.severity }}" style="font-size:9px; padding:3px 8px; border-radius:4px; font-weight:800;">{{ rule.severity }}</span>
+              </td>
+              <td style="padding:16px 32px;">
+                 <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    {% for k, v in rule.conditions.items() %}
+                    <span style="background:rgba(255,255,255,0.03); color:var(--accent2); font-family:monospace; font-size:9px; padding:2px 6px; border-radius:3px; border:1px solid rgba(14,165,233,0.1);">{{ k.upper() }}:{{ v }}</span>
+                    {% endfor %}
+                 </div>
+              </td>
+              <td style="padding:16px 32px;">
+                 {% if rule.status == 'enabled' %}
+                 <span style="color:var(--low); font-weight:700; display:flex; align-items:center; gap:6px; font-size:10px; font-family:'Space Grotesk';">
+                    <span style="width:6px; height:6px; background:var(--low); border-radius:50%; box-shadow:0 0 8px var(--low);"></span> ACTIVE
+                 </span>
+                 {% else %}
+                 <span style="color:var(--muted); display:flex; align-items:center; gap:6px; font-size:10px; font-family:'Space Grotesk';">
+                    <span style="width:6px; height:6px; background:var(--muted); border-radius:50%;"></span> STANDBY
+                 </span>
+                 {% endif %}
+              </td>
+              <td style="padding:16px 32px; text-align:right;">
+                 <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <a class="btn-surgical" href="/rules/toggle/{{ rule.id }}">{% if rule.status == 'enabled' %}PAUSE{% else %}RESUME{% endif %}</a>
+                    <a class="btn-surgical" style="color:var(--critical); border-color:rgba(239,68,68,0.2);" href="/rules/delete/{{ rule.id }}" onclick="return confirm('DELETE_OBJECT?')">REVOKE</a>
+                 </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <div style="display:flex; flex-direction:column; gap:32px;">
+        <!-- Authorized IPs Manager -->
+        <div class="card-flat" style="background:rgba(255,255,255,0.02); border-left: 2px solid var(--accent); padding:24px;">
+          <h3 style="font-family:'Outfit'; color:var(--text-bright); margin-bottom:12px; font-size:15px; letter-spacing:0.5px;">🔐 Network Trust Registry</h3>
+          <p style="color:var(--muted); font-size:11px; line-height:1.6; margin-bottom:20px;">Configured source identities bypassed by detection heuristics.</p>
+          <div style="margin-bottom:20px; display:flex; flex-wrap:wrap; gap:6px;">
+            {% for ip in auth_ips %}
+            <div style="background:rgba(255,255,255,0.05); color:var(--text-bright); padding:6px 12px; border-radius:8px; font-size:10px; display:inline-flex; align-items:center; font-family:monospace; border:1px solid var(--border-subtle);">
+              {{ ip }} 
+              <a href="/rules/ip/remove/{{ ip }}" style="color:var(--critical); margin-left:10px; text-decoration:none; font-size:14px; font-weight:800;" onclick="return confirm('REVOKE_TRUST?')">×</a>
+            </div>
+            {% else %}
+            <div style="font-size:11px; color:var(--muted); padding:16px; text-align:center; width:100%; border:1px dashed var(--border-subtle); border-radius:8px;">NULL_TRUST_SET</div>
+            {% endfor %}
+          </div>
+          <form method="POST" action="/rules/ip/add" style="display:flex; gap:8px;">
+            <input name="ip" placeholder="INPUT_TRUSTED_IP" style="background:var(--input-bg); border:1px solid var(--border-subtle); padding:10px 14px; border-radius:8px; color:var(--text); font-size:11px; font-family:monospace; flex:1; outline:none;" pattern="^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$" required />
+            <button class="btn btn-primary" type="submit" style="font-size:11px; padding:8px 16px;">ADD_ID</button>
+          </form>
+        </div>
+        
+        <!-- How rules work -->
+        <div class="card-flat" style="background:rgba(255,255,255,0.01); border-left: 2px solid var(--accent2); padding:24px;">
+          <h3 style="font-family:'Outfit'; font-size:15px; letter-spacing:0.5px;">📡 Engine Telemetry</h3>
+          <p style="color:var(--muted); font-size:11px; line-height:1.8;">
+            Logic processing synchronized with <code>ot_rules.yaml</code>. Updates manifest within 200ms.
+          </p>
+          <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-subtle); font-size:9px; font-family:monospace; color:var(--accent2); display:flex; align-items:center; gap:8px;">
+             <span style="width:6px; height:6px; background:var(--accent2); border-radius:50%; box-shadow:0 0 5px var(--accent2);"></span> HEURISTICS_STATUS_OK
+          </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<style>
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.btn-surgical {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-bright);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: monospace;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-block;
+}
+.btn-surgical:hover {
+    background: var(--surface-accent);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(237,61,145,0.15);
+}
+.rule-row:hover {
+    background: rgba(255,255,255,0.015) !important;
+}
+</style>
+<script>
+// Rule list filter
+function filterRules(q) {
+  document.querySelectorAll('.rule-row').forEach(r => {
+    const match = r.dataset.search.toLowerCase().includes(q.toLowerCase());
+    r.style.display = match ? 'flex' : 'none';
+  });
+}
+
+// Live YAML preview
+function updatePreview() {
+  const name    = document.querySelector('[name=name]').value || 'My Rule';
+  const sev     = document.querySelector('[name=severity]').value;
+  const rc      = document.querySelector('[name=root_cause]').value || '';
+  const action  = document.querySelector('[name=cond_action]').value;
+  const device  = document.querySelector('[name=cond_device]').value;
+  const thresh  = document.querySelector('[name=cond_threshold]').value;
+  const unauth  = document.querySelector('[name=cond_unauth]').checked;
+  const offhrs  = document.querySelector('[name=cond_offhours]').checked;
+  const desc    = document.querySelector('[name=description]').value || '';
+
+  let conds = '';
+  if (action)  conds += `\n    action: ${action}`;
+  if (device)  conds += `\n    device_role: ${device}`;
+  if (unauth)  conds += `\n    unauthorized_src: true`;
+  if (thresh)  conds += `\n    threshold: ${thresh}`;
+  if (offhrs)  conds += `\n    off_hours: true`;
+  if (!conds)  conds = '\n    (no conditions set)';
+
+  document.getElementById('rulePreview').innerHTML =
+    `<span style="color:var(--accent2)">id</span>: <span style="color:var(--low)">OT-DET-AUTO</span>\n` +
+    `<span style="color:var(--accent2)">name</span>: ${name}\n` +
+    `<span style="color:var(--accent2)">status</span>: enabled\n` +
+    `<span style="color:var(--accent2)">description</span>: ${desc}\n` +
+    `<span style="color:var(--accent2)">severity</span>: <span style="color:${sev==='CRITICAL'?'var(--critical)':sev==='HIGH'?'var(--high)':sev==='MEDIUM'?'var(--accent2)':'var(--low)'}">${sev}</span>\n` +
+    `<span style="color:var(--accent2)">conditions</span>:${conds}\n` +
+    `<span style="color:var(--accent2)">root_cause</span>: ${rc}`;
+}
+
+// Attach listeners for preview
+document.querySelectorAll('#createForm input, #createForm select').forEach(el => {
+  el.addEventListener('input', updatePreview);
+  el.addEventListener('change', updatePreview);
+});
+updatePreview();
+</script>
+{% endblock %}

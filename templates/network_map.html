@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+{% block page_title %}Sentinel Nexus: Advanced Topology Intelligence{% endblock %}
+
+{% block content %}
+<div class="dash-layout nexus-layout" style="display:grid; grid-template-columns: 1fr 440px; gap:0; height: calc(100vh - 120px); margin-top:20px; overflow:hidden; border-radius:16px; border:1px solid var(--border-subtle); background:var(--surface-flat);">
+    <!-- Nexus Map Surface -->
+    <div class="map-surface" style="position:relative; overflow:hidden; border-right:1px solid var(--border-subtle);">
+        <div id="nexus-canvas" style="width:100%; height:100%; background-image: radial-gradient(var(--border-subtle) 0.5px, transparent 0.5px); background-size: 30px 30px;"></div>
+        
+        <!-- Nexus HUD -->
+        <div style="position:absolute; top:24px; left:24px; z-index:10; display:flex; flex-direction:column; gap:16px;">
+            <div class="glass-module" style="padding:12px 20px; display:flex; align-items:center; gap:16px; min-width:260px;">
+                <div style="font-size:10px; color:var(--accent2); font-weight:800; font-family:'Space Grotesk'; letter-spacing:2px;">SURGICAL_NEXUS_v5.0</div>
+                <div style="width:1px; height:20px; background:var(--border-subtle);"></div>
+                <div id="nodeCountHUD" style="font-size:11px; color:var(--text-bright); font-family:monospace;">INITIALIZING...</div>
+            </div>
+
+            <div class="glass-module" style="padding:16px; display:flex; gap:8px;">
+                <button onclick="resetViewport()" class="nexus-btn secondary">RESET_VIEW</button>
+                <div class="nexus-btn" style="border-color:var(--accent2); color:var(--accent2); filter:drop-shadow(0 0 5px rgba(14,165,233,0.3));" onclick="toggleHelp()">?</div>
+            </div>
+        </div>
+
+        <!-- Radial Zone Identifiers (Legend) -->
+        <div style="position:absolute; bottom:24px; left:24px; width:300px; padding:20px; z-index:10;" class="glass-module">
+            <h4 style="font-family:'Outfit'; font-size:12px; margin-bottom:16px; color:var(--text-bright); letter-spacing:1px; display:flex; justify-content:space-between;">
+                RADIAL_TOPOLOGY_LEGEND
+                <span style="color:var(--accent2); opacity:0.6;">[KENTIK_STYLE]</span>
+            </h4>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div style="display:flex; align-items:center; gap:10px; font-size:10px; color:var(--muted);">
+                    <span style="width:40px; height:2px; border-bottom:2px dashed #f59e0b;"></span> EXTERNAL_INTERNET (R0)
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; font-size:10px; color:var(--muted);">
+                    <span style="width:40px; height:2px; border-bottom:2px dashed #ed3d91;"></span> DEMILITARIZED_ZONE (R1)
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; font-size:10px; color:var(--muted);">
+                    <span style="width:40px; height:2px; border-bottom:2px dashed #0ea5e9;"></span> INTERNAL_OT_FABRIC (R2)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nexus Asset Dashboard (Kentik-Style) -->
+    <div class="nexus-sidebar" style="display:flex; flex-direction:column; background:var(--surface); padding:0; overflow:hidden;">
+        <!-- Header -->
+        <div style="padding:32px; border-bottom:1px solid var(--border-subtle); background: linear-gradient(to bottom, var(--surface-accent), transparent);">
+            <div style="font-family:'Space Grotesk'; font-size:10px; color:var(--accent2); font-weight:800; letter-spacing:4px; margin-bottom:12px;">ASSET_DETAILS // HUB</div>
+            <div id="sidebar-header" style="transition: all 0.3s ease;">
+                <h1 style="font-size:24px; color:var(--text-bright); margin:0; font-family:'Outfit';">ENVIRONMENT_READY</h1>
+                <p style="font-size:12px; color:var(--muted); margin-top:8px;">Select a node via Nexus canvas for surgical profiling.</p>
+            </div>
+        </div>
+
+        <!-- Scrollable Dashboard -->
+        <div style="flex:1; overflow-y:auto; padding:32px; scrollbar-width:thin;">
+            <!-- Site Health & Status -->
+            <div class="sidebar-section" id="section-health" style="display:none; margin-bottom:40px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:16px;">
+                    <div style="font-size:10px; color:var(--muted); letter-spacing:1px; font-weight:700;">OPERATIONAL_HEALTH</div>
+                    <span id="health-badge" class="badge">98.2%</span>
+                </div>
+                <div style="height:4px; background:var(--border-subtle); border-radius:2px; overflow:hidden;">
+                    <div id="health-bar" style="height:100%; background:var(--accent2); width:98.2%;"></div>
+                </div>
+            </div>
+
+            <!-- Real-Time Traffic Pulse (Sparkline) -->
+            <div class="sidebar-section" id="section-traffic" style="display:none; margin-bottom:40px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+                    <div style="font-size:10px; color:var(--muted); letter-spacing:1px; font-weight:700;">TRAFFIC_PULSE // [Last 10m]</div>
+                    <span id="traffic-val" style="color:var(--text-bright); font-family:monospace; font-size:11px;">124 PKT/s</span>
+                </div>
+                <div style="height:80px; width:100%;" id="sparkline-container">
+                    <canvas id="sparkCanvas" style="width:100%; height:100%;"></canvas>
+                </div>
+            </div>
+
+            <!-- Internal Registry Detail Grid -->
+            <div id="detail-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                <!-- Dynamically Populated -->
+            </div>
+
+            <div id="empty-state" style="text-align:center; padding:40px 0; opacity:0.3;">
+                <div style="font-size:32px; margin-bottom:16px;">📡</div>
+                <div style="font-size:10px; color:var(--muted); font-family:monospace;">AWAITING_SOCIALLY_AWARE_INPUT</div>
+            </div>
+        </div>
+
+        <!-- Footer Registry Summary -->
+        <div style="padding:24px 32px; border-top:1px solid var(--border-subtle); background:var(--surface-accent);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-family:'Space Grotesk'; font-size:9px; color:var(--muted); letter-spacing:1px;">NEXUS_SYNCHRONIZED // 10.0.0.x</div>
+                <button onclick="toggleRegistryView()" class="nexus-btn" style="padding:4px 10px; font-size:8px;">TOGGLE_QUICK_LIST</button>
+            </div>
+            <div id="quick-registry" style="display:none; margin-top:16px; max-height:200px; overflow-y:auto; font-family:monospace; font-size:10px; color:var(--muted);">
+                <!-- Populated Dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Nexus Visual Language */
+.nexus-btn {
+    background: var(--surface-bright);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    color: var(--text-bright);
+    font-size: 10px; font-weight: 700; font-family: 'Space Grotesk', monospace;
+    padding: 8px 20px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-transform: uppercase; letter-spacing: 1px;
+}
+.nexus-btn:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(14,165,233,0.2); }
+.nexus-btn.secondary { border-color: var(--accent); color: var(--accent); background: transparent; }
+.nexus-btn.secondary:hover { background: var(--accent); color: #fff; }
+
+.glass-module { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 12px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+
+.badge { font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 4px; background: rgba(34,197,94,0.1); color: #22c55e; border: 1px solid rgba(34,197,94,0.2); }
+
+/* D3 Nexus Styling */
+.nexus-link { stroke-opacity: 0.25; fill: none; transition: all 0.4s; }
+.nexus-link.zone-internal { stroke: #0ea5e9; }   /* cyan  — Internal OT Fabric  */
+.nexus-link.zone-dmz      { stroke: #ed3d91; }   /* pink  — Demilitarized Zone  */
+.nexus-link.zone-external { stroke: #f59e0b; }   /* amber — External Internet   */
+.nexus-link.active { stroke: #ffffff !important; stroke-opacity: 0.9 !important; stroke-width: 2.5px !important; }
+
+.nexus-node-container { transition: all 0.3s; cursor: pointer; }
+.nexus-node-container:hover .node-base { stroke: var(--accent2); stroke-width: 3px; filter: drop-shadow(0 0 10px var(--accent2)); }
+.nexus-node-container.critical .node-base { stroke: var(--critical); animation: criticalPulse 2s infinite; }
+
+@keyframes criticalPulse { 0% { stroke-width: 2px; opacity: 0.6; } 50% { stroke-width: 6px; opacity: 1; filter: drop-shadow(0 0 15px var(--critical)); } 100% { stroke-width: 2px; opacity: 0.6; } }
+
+.label-text { font-family: 'Space Grotesk', sans-serif; font-size: 9px; fill: var(--muted); pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.nexus-node-container:hover .label-text { opacity: 1; }
+
+.sidebar-registry-item { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.02); cursor:pointer; }
+.sidebar-registry-item:hover { color:var(--accent2); }
+
+.tooltip { position:absolute; background:var(--surface); border:1px solid var(--accent); padding:12px; border-radius:10px; color:var(--text-bright); font-size:10px; pointer-events:none; z-index:100; box-shadow: 0 10px 40px var(--shadow); backdrop-filter: blur(8px); }
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+// Nexus Engine State
+const container = document.getElementById('nexus-canvas');
+let width = container.offsetWidth;
+let height = container.offsetHeight;
+
+const svg = d3.select("#nexus-canvas").append("svg")
+    .attr("width", "100%").attr("height", "100%")
+    .attr("viewBox", [0, 0, width, height]);
+
+const g = svg.append("g");
+const zoom = d3.zoom().scaleExtent([0.1, 10]).on("zoom", (e) => g.attr("transform", e.transform));
+svg.call(zoom);
+
+// Tactical Force Simulation
+const simulation = d3.forceSimulation()
+    .force("link", d3.forceLink().id(d => d.id).distance(120))
+    .force("charge", d3.forceManyBody().strength(-800))
+    .force("center", d3.forceCenter(width / 2, height / 2))
+    .force("radial", d3.forceRadial(d => {
+        // 0=Internet (600px), 1=DMZ (400px), 2=Internal (200px)
+        return (3 - d.segment_id) * 200;
+    }, width / 2, height / 2).strength(1.2))
+    .force("collide", d3.forceCollide().radius(50));
+
+let fullData = { nodes: [], links: [] };
+let selectedNode = null;
+
+// Sparkline Control
+let sparkChart = null;
+
+d3.json("/api/network-data").then(data => {
+    fullData = data;
+    document.getElementById('nodeCountHUD').innerText = `${data.nodes.length} ENTITIES SYNCED`;
+    renderNexus();
+    renderQuickRegistry();
+});
+
+function renderNexus() {
+    g.selectAll("*").remove();
+    
+    // Draw Radial Guidelines
+    const guideGroup = g.append("g").attr("class", "guides").style("opacity", 0.05);
+    [200, 400, 600].forEach(r => {
+        guideGroup.append("circle").attr("cx", width / 2).attr("cy", height / 2)
+            .attr("r", r).attr("fill", "none").attr("stroke", "var(--text-bright)").attr("stroke-dasharray", "5,5");
+    });
+
+    const link = g.append("g").attr("class", "links").selectAll("path")
+        .data(fullData.links).enter().append("path")
+        .attr("class", d => {
+            // Color by source node's segment zone
+            const src = fullData.nodes.find(n => n.id === (d.source.id || d.source));
+            const seg = src ? src.segment_id : 0;
+            const zone = seg === 2 ? 'zone-internal' : (seg === 1 ? 'zone-dmz' : 'zone-external');
+            return `nexus-link ${zone}`;
+        })
+        .attr("stroke-width", d => 1 + Math.log10(d.value + 1) * 2);
+
+    const node = g.append("g").attr("class", "nodes").selectAll(".nexus-node-container")
+        .data(fullData.nodes).enter().append("g")
+        .attr("class", d => `nexus-node-container ${d.risk_label === 'CRITICAL' ? 'critical' : ''}`)
+        .on("click", (e, d) => selectAsset(d))
+        .on("mouseover", (e, d) => showTooltip(e, d))
+        .on("mouseout", hideTooltip)
+        .call(d3.drag()
+            .on("start", dragstarted).on("drag", dragged).on("end", dragended));
+
+    // Iconic Node Base
+    node.append("circle").attr("r", 24).attr("class", "node-base")
+        .attr("fill", "var(--surface-bright)").attr("stroke", d => d.type === 'asset' ? 'var(--accent)' : 'var(--accent2)');
+
+    // Tactical Icon (Text/SVG shorthand)
+    node.append("text").attr("text-anchor", "middle").attr("dy", "6px").style("font-size", "16px").text(d => {
+        if (d.segment_id === 0) return "☁️";
+        if (d.segment_id === 1) return "🛡️";
+        return d.type === 'asset' ? "📟" : "👤";
+    });
+
+    node.append("text").attr("class", "label-text").attr("dy", "42px").attr("text-anchor", "middle").text(d => d.label || d.id);
+
+    simulation.nodes(fullData.nodes).on("tick", () => {
+        link.attr("d", d => {
+            const dx = d.target.x - d.source.x, dy = d.target.y - d.source.y, dr = Math.sqrt(dx * dx + dy * dy);
+            return `M${d.source.x},${d.source.y}A${dr},${dr} 0 0,1 ${d.target.x},${d.target.y}`;
+        });
+        node.attr("transform", d => `translate(${d.x},${d.y})`);
+    });
+
+    simulation.force("link").links(fullData.links);
+}
+
+function selectAsset(d) {
+    selectedNode = d;
+    
+    // Highlight links
+    g.selectAll(".nexus-link").classed("active", l => l.source.id === d.id || l.target.id === d.id);
+    
+    // UI Update
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('section-health').style.display = 'block';
+    document.getElementById('section-traffic').style.display = 'block';
+    
+    document.getElementById('sidebar-header').innerHTML = `
+        <h1 style="font-size:24px; color:var(--text-bright); margin:0; font-family:'Outfit';">${d.label || d.id}</h1>
+        <p style="font-size:12px; color:var(--muted); margin-top:8px;">${d.id} // [Segment: ${d.segment_id === 0 ? 'WAN' : (d.segment_id === 1 ? 'DMZ' : 'Internal')}]</p>
+    `;
+
+    // Health
+    const health = 100 - (d.risk_score * 0.5);
+    document.getElementById('health-badge').innerText = `${health.toFixed(1)}%`;
+    document.getElementById('health-bar').style.width = `${health}%`;
+    document.getElementById('health-bar').style.background = health < 70 ? 'var(--critical)' : 'var(--accent2)';
+
+    // Metagrid
+    document.getElementById('detail-grid').innerHTML = `
+        <div class="glass-module" style="padding:16px;">
+            <div style="font-size:9px; color:var(--muted); margin-bottom:4px;">ZONING_TAG</div>
+            <div style="font-size:11px; font-weight:700;">${d.segment_id === 2 ? 'INDUSTRIAL_FABRIC' : 'BORDER_GATEWAY'}</div>
+        </div>
+        <div class="glass-module" style="padding:16px;">
+            <div style="font-size:9px; color:var(--muted); margin-bottom:4px;">INCIDENT_LOAD</div>
+            <div style="font-size:11px; font-weight:700; color:${d.incident_count > 0 ? 'var(--critical)' : 'inherit'}">${d.incident_count} ACTIVE</div>
+        </div>
+        <div class="glass-module" style="padding:16px; grid-column: span 2;">
+            <div style="font-size:9px; color:var(--muted); margin-bottom:4px;">FIRMWARE_STATE</div>
+            <div style="font-size:11px; font-weight:700; display:flex; justify-content:space-between;">
+                <span>v3.4.1 [LATEST]</span>
+                <span style="color:#22c55e;">SIGNED</span>
+            </div>
+        </div>
+    `;
+
+    renderSparkline(d.traffic_history);
+    
+    // Zoom focus
+    svg.transition().duration(750).call(
+        zoom.transform,
+        d3.zoomIdentity.translate(width/2 - 100, height/2).scale(1.5).translate(-d.x, -d.y)
+    );
+}
+
+function renderSparkline(history) {
+    const canvas = document.getElementById('sparkCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    
+    ctx.clearRect(0,0, canvas.width, canvas.height);
+    ctx.beginPath();
+    ctx.strokeStyle = '#0ea5e9';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    
+    const step = canvas.width / (history.length - 1);
+    history.forEach((val, i) => {
+        const x = i * step;
+        const y = canvas.height - (val / 100 * canvas.height);
+        if(i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Pulse effect
+    document.getElementById('traffic-val').innerText = `${history[history.length-1]} PKT/s`;
+}
+
+function renderQuickRegistry() {
+    const reg = document.getElementById('quick-registry');
+    reg.innerHTML = fullData.nodes.map(n => `
+        <div class="sidebar-registry-item" onclick="selectAssetById('${n.id}')">
+            <span>${n.id}</span>
+            <span style="opacity:0.5;">${n.type}</span>
+        </div>
+    `).join('');
+}
+
+function selectAssetById(id) {
+    const d = fullData.nodes.find(n => n.id === id);
+    if(d) selectAsset(d);
+}
+
+function toggleRegistryView() {
+    const reg = document.getElementById('quick-registry');
+    reg.style.display = reg.style.display === 'none' ? 'block' : 'none';
+}
+
+function resetViewport() {
+    svg.transition().duration(750).call(zoom.transform, d3.zoomIdentity);
+    g.selectAll(".nexus-link").classed("active", false);
+}
+
+function dragstarted(e, d) { if (!e.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; }
+function dragged(e, d) { d.fx = e.x; d.fy = e.y; }
+function dragended(e, d) { if (!e.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; }
+
+function showTooltip(e, d) {
+    d3.select("body").append("div").attr("class", "tooltip").style("opacity", 1)
+        .html(`<b>${d.id}</b><br>${d.type.toUpperCase()}<br>Zone: R${3-d.segment_id}`)
+        .style("left", (e.pageX + 10) + "px").style("top", (e.pageY - 10) + "px");
+}
+function hideTooltip() { d3.selectAll(".tooltip").remove(); }
+
+window.addEventListener('resize', () => {
+    width = container.offsetWidth; height = container.offsetHeight;
+    simulation.force("center", d3.forceCenter(width / 2, height / 2)).restart();
+});
+
+// ── Nexus Pulse Engine ──
+function triggerPacketPulse() {
+    if (fullData.links.length === 0) return;
+    const randomLink = fullData.links[Math.floor(Math.random() * fullData.links.length)];
+    
+    g.selectAll(".nexus-link")
+        .filter(l => l === randomLink)
+        .transition().duration(400).style("stroke-opacity", 1).style("stroke-width", "3px")
+        .transition().duration(800).style("stroke-opacity", 0.15).style("stroke-width", d => 1 + Math.log10(d.value + 1) * 2);
+}
+
+// Simulated Real-time Sparkline Pulse
+setInterval(() => {
+    triggerPacketPulse();
+    if (selectedNode) {
+        selectedNode.traffic_history.push(Math.floor(Math.random() * 50) + 20);
+        selectedNode.traffic_history.shift();
+        renderSparkline(selectedNode.traffic_history);
+    }
+}, 3000);
+
+function toggleHelp() {
+    const modal = document.getElementById('helpModal');
+    modal.style.display = modal.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}
