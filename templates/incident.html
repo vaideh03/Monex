@@ -7,119 +7,110 @@
 
 <!-- ─── 1. OFFICIAL FORENSIC REPORT LAYER (PRINT ONLY) ─── -->
 <div class="official-report-layer">
-    <!-- PAGE 1: COVER PAGE -->
-    <div class="report-page cover-page">
-        <div class="report-header-top">
-            <div class="brand-monex">SENTINEL_MONEX // SOC_REPORT</div>
-            <div class="confidential-seal">CONFIDENTIAL_FORENSIC_DOCUMENT</div>
-        </div>
+    <h1 style="font-size: 26px; text-transform: uppercase; margin: 20px 0 30px 0; font-weight: 900; letter-spacing: 1px; color: black !important; line-height: 1.4; border-bottom: 3px solid black !important; padding-bottom: 15px; display: block; width: 100%;">Official Incident Report</h1>
+
+    <div class="report-body-section" style="width: 100%; display: block;">
+        <!-- 1. INCIDENT OVERVIEW -->
+        <h2 class="section-title" style="border-bottom: 2px solid #000; padding-bottom: 8px;">1. Incident Overview</h2>
         
-        <div class="cover-content">
-            <div class="case-id-hero">CASE_ID: {{ incident.incident_id }}</div>
-            <h1 class="report-title">{{ incident.display_name }}</h1>
-            
-            <div class="severity-seal-hero {% if sev == 'CRITICAL' %}sev-critical{% elif sev == 'HIGH' %}sev-high{% else %}sev-med{% endif %}">
-                {{ sev }} // THREAT_LEVEL
-            </div>
-            
-            <div class="cover-metrics">
-                <div class="metric-box">
-                    <span class="m-lbl">RISK_AGGREGATE</span>
-                    <span class="m-val">{{ risk.score }}/100</span>
-                </div>
-                <div class="metric-box">
-                    <span class="m-lbl">TELEMETRY_VOLUME</span>
-                    <span class="m-val">{{ incident.event_count }} EVENTS</span>
-                </div>
-                <div class="metric-box">
-                    <span class="m-lbl">DETECTION_COUNT</span>
-                    <span class="m-val">{{ incident.detections | length }} HITS</span>
-                </div>
+        <p class="field-row"><strong class="field-label">Incident Title / ID:</strong> <span class="field-value">{{ incident.incident_id }}</span></p>
+        <p class="field-row"><strong class="field-label">Date & Time of Detection:</strong> <span class="field-value">{{ incident.events[0].timestamp if incident.events else 'Unknown' }}</span></p>
+        <p class="field-row"><strong class="field-label">Date & Time of Occurrence:</strong> <span class="field-value">{{ incident.events[0].timestamp if incident.events else 'Unknown' }}</span></p>
+        <p class="field-row"><strong class="field-label">Reported By:</strong> <span class="field-value">Sentinel Automated SOC Pipeline</span></p>
+        <p class="field-row"><strong class="field-label">Affected Systems / Assets:</strong> <span class="field-value">{{ incident.events[0].device_role if incident.events else 'Unknown' }} (IP: {{ incident.events[0].src_ip if incident.events else 'Unknown' }})</span></p>
+        <p class="field-row"><strong class="field-label">Status:</strong> <span class="field-value" style="font-weight: bold; color: #0891b2 !important;">{{ incident.status }}</span></p>
+        
+        <div class="long-field">
+            <strong class="field-label-block">Incident Description</strong>
+            <div class="field-value-block">{{ incident.strategic_summary }}</div>
+        </div>
+
+        <!-- 2. THREAT & IMPACT -->
+        <h2 class="section-title" style="border-bottom: 2px solid #000; padding-bottom: 8px;">2. Threat & Impact Assessment</h2>
+        
+        <p class="field-row"><strong class="field-label">Severity Level:</strong> <span class="field-value" style="font-weight: 800;">{{ incident.severity.overall }}</span></p>
+        <p class="field-row"><strong class="field-label">Incident Type / Category:</strong> <span class="field-value">{{ incident.root_causes[0].cause if incident.root_causes else 'General Anomaly' }}</span></p>
+        <p class="field-row"><strong class="field-label">Impact Assessment:</strong> <span class="field-value">Calculated Risk Score is {{ risk.score }}/100.</span></p>
+        
+        <div class="long-field">
+            <strong class="field-label-block">Root Cause Analysis</strong>
+            <div class="field-value-block">
+                {% for rc in incident.root_causes[:5] %}&bull; {{ rc.cause }} (Frequency: {{ rc.count }})<br>{% else %}Pending further analysis.{% endfor %}
             </div>
         </div>
 
-        <div class="cover-footer">
-            <div class="meta-item">
-                <strong>LEAD_ANALYST:</strong> {{ incident.analyst if incident.analyst else "SYSTEM_AUTOMATION" }}
-            </div>
-            <div class="meta-item">
-                <strong>INGESTION_TIMESTAMP:</strong> {{ incident.readable_date }} 
-            </div>
-            <div class="meta-item">
-                <strong>GENERATED_AT:</strong> 2026-04-07 02:30:54 UTC
+        <!-- 3. EVIDENCE & IoCs -->
+        <h2 class="section-title" style="border-bottom: 2px solid #000; padding-bottom: 8px;">3. Indicators of Compromise & Evidence</h2>
+        
+        <p class="field-row"><strong class="field-label">Evidence Collected:</strong> <span class="field-value">{{ incident.event_count }} operational log events parsed and archived securely.</span></p>
+        
+        <div class="long-field" style="background: #f1f5f9 !important; border-left-color: #94a3b8;">
+            <strong class="field-label-block">Indicators of Compromise (IoCs)</strong>
+            <div class="field-value-block" style="font-family: monospace; font-size: 12px;">
+                {% if incident.detections %}
+                    {% for det in incident.detections[:10] %}{{ det.event.src_ip }} ({{ det.rule_name }})<br>{% endfor %}
+                    {% if incident.detections|length > 10 %}<span style="color: #666;">...and {{ incident.detections|length - 10 }} more.</span>{% endif %}
+                {% else %}
+                    No direct IoCs confirmed.
+                {% endif %}
             </div>
         </div>
+        
+        <div class="long-field">
+            <strong class="field-label-block">Timeline of Events</strong>
+            <div class="field-value-block">
+                <ul style="margin: 0; padding-left: 20px;">
+                    {% if incident.notes %}
+                        {% for note in incident.notes %}<li style="margin-bottom: 6px;"><strong>[{{ note.time }}]</strong> {{ note.text }} ({{ note.analyst }})</li>{% endfor %}
+                    {% else %}
+                        <li>Log capture initiated at {{ incident.events[0].timestamp if incident.events else 'Unknown' }}.</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- 4. RESPONSE & REMEDIATION -->
+        <h2 class="section-title" style="border-bottom: 2px solid #000; padding-bottom: 8px;">4. Response & Remediation</h2>
+        
+        <p class="field-row"><strong class="field-label">Actions Taken:</strong> <span class="field-value">Automated initial triage completed. Telemetry aggregated.</span></p>
+        <p class="field-row"><strong class="field-label">Containment Measures:</strong> <span class="field-value">{% if incident.severity.overall in ['CRITICAL', 'HIGH'] %}Isolation of affected asset recommended.{% else %}Monitoring network traffic for further anomalies.{% endif %}</span></p>
+        <p class="field-row"><strong class="field-label">Eradication Steps:</strong> <span class="field-value">Pending manual SOC investigation.</span></p>
+        <p class="field-row"><strong class="field-label">Recovery Actions:</strong> <span class="field-value">Pending containment and eradication verification.</span></p>
+
+        <!-- 5. POST-INCIDENT REVIEW -->
+        <h2 class="section-title" style="border-bottom: 2px solid #000; padding-bottom: 8px;">5. Post-Incident Review</h2>
+        
+        <p class="field-row"><strong class="field-label">Responsible Team:</strong> <span class="field-value">Sentinel Incident Response Team</span></p>
+        <p class="field-row"><strong class="field-label">Lessons Learned:</strong> <span class="field-value">Pending post-incident review.</span></p>
+        <p class="field-row"><strong class="field-label">Preventive Measures:</strong> <span class="field-value">Review firewall and IAM policies related to MITRE Tactics identified.</span></p>
     </div>
 
-    <!-- PAGE 2: EXECUTIVE INTERPRETATION -->
-    <div class="report-page">
-        <h2 class="section-title">SECTION_01 // EXECUTIVE_INTERPRETATION</h2>
-        <div class="strategic-block-print">
-            <p>"{{ incident.strategic_summary }}"</p>
-        </div>
-
-        <div class="grid-2">
-            <div class="report-card">
-                <h3>TARGET_TECHNIQUES (MITRE ATT&CK)</h3>
-                {% for t in incident.techniques %}
-                <div class="mitre-row-print">
-                    <strong>{{ t.technique_id }}</strong>: {{ t.technique_name }} ({{ t.tactic }})
+    <!-- VISUALS -->
+    <div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #eee; clear: both; page-break-inside: avoid;">
+        <h3 style="font-size: 16px; margin-bottom: 20px; color: black !important;">Calculated Risk Factors</h3>
+        <div style="margin-bottom: 30px; display: block;">
+            {% for factor, val in risk.factors.items() %}
+            <div style="margin-bottom: 15px; clear: both; display: block;">
+                <div style="font-size:12px; margin-bottom:6px; font-weight: bold; color: #000 !important; overflow: hidden;">
+                    <span style="float: left;">{{ factor }}</span>
+                    <span style="float: right;">{{ val }} pts</span>
                 </div>
-                {% endfor %}
+                <div style="height:12px; background:#e2e8f0 !important; border-radius:6px; overflow:hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; clear: both;">
+                    <div style="height:100%; width:{{ (val / 40 * 100)|int }}%; background: {% if val > 15 %}#ef4444{% elif val > 5 %}#f97316{% else %}#22c55e{% endif %} !important; border-radius:6px; -webkit-print-color-adjust: exact; print-color-adjust: exact;"></div>
+                </div>
             </div>
-            <div class="report-card">
-                <h3>VULNERABILITY_VECTORS</h3>
-                {% for factor, val in risk.factors.items() %}
-                <div class="factor-row-print">
-                    <span>{{ factor }}</span>
-                    <span><strong>{{ val }} pts</strong></span>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-        
-        <h2 class="section-title" style="margin-top:40px;">SECTION_02 // FORENSIC_CHRONOLOG</h2>
-        <div class="chronolog-print">
-            {% if incident.notes %}
-                {% for note in incident.notes %}
-                <div class="chrono-note-print">
-                    <div class="chrono-meta-print">{{ note.time }} // Analyst: {{ note.analyst }}</div>
-                    <div class="chrono-body-print">{{ note.text }}</div>
-                </div>
-                {% endfor %}
             {% else %}
-                <p style="opacity:0.5; font-style:italic;">No analyst observations recorded for this case file.</p>
-            {% endif %}
+            <p style="font-size: 13px; font-style: italic; color: #666;">No elevated risk factors detected.</p>
+            {% endfor %}
         </div>
-    </div>
 
-    <!-- PAGE 3+: TECHNICAL APPENDIX -->
-    <div class="report-page">
-        <h2 class="section-title">APPENDIX // RAW_TELEMETRY_AUDIT</h2>
-        <table class="appendix-table">
-            <thead>
-                <tr>
-                    <th>DETECTION_RULE</th>
-                    <th>SEV</th>
-                    <th>SOURCE_IP</th>
-                    <th>DEVICE_ROLE</th>
-                    <th>SYSTEM_ACTION</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for det in incident.detections[:100] %}
-                <tr>
-                    <td><strong>{{ det.rule_name }}</strong></td>
-                    <td class="sev-{{ det.severity | lower }}">{{ det.severity }}</td>
-                    <td style="font-family:monospace;">{{ det.event.src_ip }}</td>
-                    <td>{{ det.event.device_role }}</td>
-                    <td>{{ det.event.action }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% if incident.detections | length > 100 %}
-        <div style="margin-top:16px; font-size:10px; opacity:0.6; text-align:center;">[Truncated: 100 of {{ incident.detections | length }} events shown. Full telemetry stored in encrypted SOC database.]</div>
+        <h3 style="font-size: 16px; margin-bottom: 15px;">Threat Severity Distribution</h3>
+        {% if incident.severity.breakdown %}
+        <div style="width: 250px; height: 250px; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
+            <canvas id="printSevChart"></canvas>
+        </div>
+        {% else %}
+        <p style="color: #666; font-style: italic;">No severity data available to chart.</p>
         {% endif %}
     </div>
 </div>
@@ -145,12 +136,12 @@
             {% if incident.status == 'NEW' %}
             <form action="/incident/status/{{ incident.incident_id }}" method="POST">
                 <input type="hidden" name="status" value="INVESTIGATING">
-                <button type="submit" class="btn-tactical btn-high">START_INVESTIGATION</button>
+                <button type="submit" class="btn-tactical" style="background:var(--accent); color:#fff; border:none; box-shadow:0 4px 12px rgba(14,165,233,0.3);">START_INVESTIGATION</button>
             </form>
             {% elif incident.status == 'INVESTIGATING' %}
             <form action="/incident/status/{{ incident.incident_id }}" method="POST">
                 <input type="hidden" name="status" value="RESOLVED">
-                <button type="submit" class="btn-tactical btn-low">MARK_RESOLVED</button>
+                <button type="submit" class="btn-tactical" style="background:#22c55e; color:#fff; border:none; box-shadow:0 4px 12px rgba(34,197,94,0.3);">MARK_RESOLVED</button>
             </form>
             {% endif %}
         {% endif %}
@@ -289,6 +280,16 @@ new Chart(document.getElementById('sevBreakChart'), {
   },
   options: { cutout:'80%', plugins: { legend: { display:false } } }
 });
+if(document.getElementById('printSevChart')) {
+  new Chart(document.getElementById('printSevChart'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys({{ incident.severity.breakdown | tojson }}),
+      datasets: [{ data: Object.values({{ incident.severity.breakdown | tojson }}), backgroundColor: ['#E84393', '#d63031', '#0984E3', '#00b894'], borderWidth: 0 }]
+    },
+    options: { animation: false, cutout:'60%', plugins: { legend: { display:true, position: 'bottom' } } }
+  });
+}
 {% endif %}
 </script>
 
@@ -317,56 +318,46 @@ textarea { width: 100%; height: 120px; background: var(--surface-accent); border
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ── PRINT STYLES (INDUSTRIAL FORENSIC REPORT) ── */
-@media print {
-    @page { size: A4; margin: 1cm; @bottom-right { content: "Page " counter(page) " of " counter(pages); } }
+    @media print {
+        @page { size: A4 portrait; margin: 20mm; }
+        
+        /* Neutralize Global & Web UI */
+        body { background: #fff !important; color: #000 !important; font-family: 'Inter', Helvetica, Arial, sans-serif !important; display: block !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: auto !important; }
+        .sidebar, .topbar, .war-room-header, .war-room-container, .no-print, .theme-toggle, .toast-container { display: none !important; }
+        .main, .container { display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; height: auto !important; min-height: auto !important; }
+        
+        .official-report-layer { display: block !important; width: 100%; margin: 0; padding: 0; background: white !important; color: black !important; }
+        .official-report-layer p, .official-report-layer span, .official-report-layer h1, .official-report-layer h2, .official-report-layer h3, .official-report-layer div, .official-report-layer li, .official-report-layer strong { color: black !important; visibility: visible !important; opacity: 1 !important; }
+        
+        .section-title { color: #0891b2 !important; font-size: 18px; margin: 35px 0 15px 0; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; clear: both; display: block; width: 100%; border-bottom: 2px solid #0891b2 !important; padding-bottom: 8px; }
+        
+        .field-row { margin: 0 0 12px 0; font-size: 13px; line-height: 1.5; page-break-inside: avoid; display: block; clear: both; overflow: hidden; width: 100%; }
+        .field-label { color: #475569 !important; display: block; width: 30%; font-weight: bold; float: left; padding-right: 2%; box-sizing: border-box; }
+        .field-value { color: #000 !important; display: block; width: 70%; font-weight: 500; float: left; box-sizing: border-box; }
+        
+        .long-field { margin: 20px 0; font-size: 13px; line-height: 1.6; background: #f8fafc !important; border-left: 4px solid #cbd5e1; padding: 12px; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; clear: both; display: block; overflow: hidden; width: 100%; box-sizing: border-box; }
+        .field-label-block { color: #475569 !important; font-weight: bold; display: block; margin-bottom: 8px; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 100%; }
+        .field-value-block { color: #000 !important; font-weight: 500; display: block; width: 100%; }
+        
+        .report-page { page-break-after: always; position: relative; width: 100%; box-sizing: border-box; }
+        .report-page:last-child { page-break-after: auto; }
     
-    /* Neutralize Global & Web UI */
-    body { background: #fff !important; color: #000 !important; font-family: 'Inter', serif !important; display: block !important; margin: 0 !important; padding: 0 !important; }
-    .sidebar, .topbar, .war-room-header, .war-room-container, .no-print, .theme-toggle { display: none !important; }
-    .main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
-    
-    .official-report-layer { display: block !important; }
-    .report-page { page-break-after: always; padding: 1.5cm; min-height: 27cm; position: relative; }
-    .report-page:last-child { page-break-after: auto; }
-    
-    /* Cover Page */
-    .cover-page { display: flex; flex-direction: column; justify-content: center; text-align: center; border: 4px solid #000; height: 27.7cm; }
-    .report-header-top { position: absolute; top: 1.5cm; left: 1.5cm; right: 1.5cm; display: flex; justify-content: space-between; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
-    .brand-monex { font-weight: 900; letter-spacing: 2px; font-size: 14px; }
-    .confidential-seal { font-weight: 700; color: #d00; font-size: 12px; }
-    
-    .case-id-hero { font-family: monospace; font-size: 14px; opacity: 0.6; margin-bottom: 20px; }
-    .report-title { font-size: 38px; font-weight: 800; line-height: 1.1; margin-bottom: 40px; }
-    .severity-seal-hero { display: inline-block; padding: 15px 40px; border: 3px solid #000; font-size: 24px; font-weight: 900; letter-spacing: 4px; margin-bottom: 60px; }
-    .sev-critical { border-color: #d00 !important; color: #d00 !important; }
-    .sev-high { border-color: #e67e22 !important; color: #e67e22 !important; }
-    
-    .cover-metrics { display: flex; justify-content: center; gap: 40px; margin-top: 50px; }
-    .metric-box { display: flex; flex-direction: column; }
-    .m-lbl { font-size: 10px; opacity: 0.5; font-weight: 700; }
-    .m-val { font-size: 18px; font-weight: 800; }
-    
-    .cover-footer { position: absolute; bottom: 1.5cm; left: 1.5cm; right: 1.5cm; text-align: left; font-size: 11px; border-top: 1px solid #ddd; padding-top: 15px; }
+    /* Document Headers */
+    .report-header { font-size: 20px; font-weight: 800; color: #111; border-bottom: 4px solid #0ea5e9; padding-bottom: 10px; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; font-family: 'Outfit', sans-serif; }
+    .sub-header { font-size: 14px; font-weight: 700; color: #000; border-bottom: 2px solid #eee; padding-bottom: 8px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; }
 
-    /* Content Styling */
-    .section-title { font-size: 14px; letter-spacing: 2px; font-weight: 900; border-bottom: 4px solid #000; padding-bottom: 6px; margin-bottom: 24px; margin-top: 0; }
-    .strategic-block-print { font-size: 18px; line-height: 1.7; border-left: 8px solid #000; padding-left: 24px; margin-bottom: 40px; font-style: italic; color: #222; }
-    .report-card { border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    h3 { font-size: 12px; font-weight: 900; letter-spacing: 1px; color: #555; margin-bottom: 12px; }
-    .mitre-row-print, .factor-row-print { font-size: 11px; border-bottom: 1px solid #f0f0f0; padding: 6px 0; display: flex; justify-content: space-between; }
-    
-    /* Chronolog */
-    .chrono-note-print { border-left: 2px solid #000; padding-left: 16px; margin-bottom: 24px; }
-    .chrono-meta-print { font-size: 10px; font-weight: 800; opacity: 0.5; margin-bottom: 4px; }
-    .chrono-body-print { font-size: 13px; line-height: 1.5; }
+    /* Tables */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 15px; }
+    .data-table th { background: #f8f9fa !important; color: #000 !important; padding: 8px; text-align: left; border: 1px solid #ddd !important; }
+    .data-table td { padding: 8px; border: 1px solid #ddd !important; color: #000 !important; }
 
-    /* Appendix */
-    .appendix-table { width: 100%; border-collapse: collapse; font-size: 10px; }
-    .appendix-table th { background: #f0f0f0 !important; color: #000 !important; padding: 10px; text-align: left; border: 1px solid #ddd; }
-    .appendix-table td { padding: 8px 10px; border: 1px solid #ddd; }
-    .sev-critical { color: #d00; font-weight: 900; }
-    .sev-high { color: #e67e22; font-weight: 900; }
+    /* Appendix Table */
+    .appendix-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
+    .appendix-table th { background: #111 !important; color: #fff !important; padding: 8px; text-align: left; border: 1px solid #000 !important; }
+    .appendix-table td { padding: 6px 8px; border: 1px solid #ccc !important; color: #000 !important; }
+    .appendix-table tr { page-break-inside: avoid !important; }
+    thead { display: table-header-group !important; }
+    tbody { display: table-row-group !important; }
 }
 </style>
 {% endblock %}
